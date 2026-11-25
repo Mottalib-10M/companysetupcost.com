@@ -92,7 +92,7 @@
     "chClosing": { "url": "https://www.gov.uk/closing-a-limited-company", "label": { "en": "GOV.UK: Close a limited company" } },
     "ukSole": { "url": "https://www.gov.uk/set-up-sole-trader", "label": { "en": "GOV.UK: Set up as a sole trader" } },
     "ukStructures": { "url": "https://www.gov.uk/business-legal-structures", "label": { "en": "GOV.UK: Choose a legal structure for a new business" } },
-    "croFees": { "url": "https://web.archive.org/web/20261115060852/https://cro.ie/publications/fees/company/", "label": { "en": "Companies Registration Office (Ireland): company fees, archived copy of 15 November 2026 (Internet Archive; cro.ie refuses automated reading)" }, "retrieved": "2026-11-25" },
+    "croFees": { "url": "https://web.archive.org/web/20261115060852/https://cro.ie/publications/fees/company/", "label": { "en": "Companies Registration Office (Ireland): company fees, archived copy of 15 November 2026" }, "retrieved": "2026-11-25" },
     "ieBusinessName": { "url": "https://www.gov.ie/en/service/b90c1-registering-a-business-name", "label": { "en": "gov.ie: Registering a business name" }, "published": "2023-11-29" },
     "ieRevenue": { "url": "https://www.revenue.ie/en/starting-a-business/registering-for-tax/index.aspx", "label": { "en": "Revenue (Ireland): Registering for tax" } },
     "isedFees": { "url": "https://ised-isde.canada.ca/cc/lgcy/hm.html", "label": { "en": "Corporations Canada: Online Filing Centre, services and fees" }, "published": "2026-11-25" },

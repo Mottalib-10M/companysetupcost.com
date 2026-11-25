@@ -1,7 +1,7 @@
 import { defineGuide } from '../../lib/guide-types';
 import { K } from '../k';
 export default defineGuide({
-  id: 'register-a-limited-company', group: 'register', order: 1, tool: 'cost', mini: 'sole_vs_co', miniHref: 'sole-trader-vs-limited-company',
+  id: 'register-a-limited-company', group: 'register', order: 1, tool: 'cost', mini: 'late', miniHref: 'late-filing-penalties',
   outil: { country: 'uk', structure: 'company', years: 5 },
   related: ['companies-house-fees', 'strike-off-a-company', 'sole-trader-vs-limited-company', 'register-company-name'],
   sources: ['chFees', 'chRegister', 'chFormation', 'chName', 'chConfirmation', 'chNews'],
@@ -31,10 +31,10 @@ export default defineGuide({
 <li><strong>Choose a name.</strong> It must not be the same as, or too like, a name already on the register, and must end in Limited or Ltd. Some words, such as Bank or Royal, need permission. Search the register first; the ${h.src('chName', 'GOV.UK rules on company names')} list what is refused.</li>
 <li><strong>Choose a registered office address.</strong> An address in England and Wales, Scotland or Northern Ireland, matching where the company is registered. It is public, and official letters go there.</li>
 <li><strong>Appoint at least one director and one shareholder.</strong> They can be the same person. A director must be at least 16.</li>
-<li><strong>Verify identities.</strong> Each director and each person with significant control verifies their identity with Companies House and receives a personal code to give in the application.</li>
-<li><strong>Apply and pay.</strong> Online through the ${h.src('chRegister', 'Companies House service')} for ${h.m(uk.register.online, 'uk')}, with the articles of association (the standard model articles are accepted as they are) and the shares each shareholder takes.</li>
+<li><strong>Verify identities.</strong> Each director and each person with significant control (anyone who owns or controls more than a quarter of the company) verifies their identity with Companies House and receives a personal code to give in the application.</li>
+<li><strong>Apply and pay.</strong> Online through the ${h.src('chRegister', 'Companies House service')} for ${h.m(uk.register.online, 'uk')}, with the articles of association (the company's rulebook: the free standard version is accepted as it is) and the shares each shareholder takes.</li>
 </ol>
-<p>The registration also sets up the company for Corporation Tax: HMRC sends the company's Unique Taxpayer Reference by post. Registering for VAT or as an employer is a separate step.</p>
+<p>The registration also sets up the company for Corporation Tax: HMRC sends the company's Unique Taxpayer Reference (your company's tax number) by post. Registering for VAT or as an employer is a separate step.</p>
 <h2>What it costs over the years</h2>
 <p>The registration fee is paid once. The confirmation statement, which confirms the company's details are up to date, is due at least once a year and costs ${h.m(uk.annual.online, 'uk')} online or ${h.m(uk.annual.paper, 'uk')} on paper. Annual accounts must be filed too; filing them is free, but late accounts cost the company a penalty set by how late they are.</p>
 ${h.table(['Kept for', 'Registered online', 'Confirmation statements', 'Struck off at the end', 'Total'], [1, 3, 5, 10].map((y) => { const p = pl('uk', y); return [`${y} ${y === 1 ? 'year' : 'years'}`, h.m(p.start, 'uk'), h.m(p.yearlyTotal, 'uk'), h.m(p.end, 'uk'), h.m(p.total, 'uk')]; }), 'Companies House fees for a private limited company, online', ['l', 'r', 'r', 'r', 'r'])}

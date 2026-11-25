@@ -78,14 +78,14 @@ export default function CostTool({ id, methodHref, country, structure = 'company
         <SelectField id={`${id}-s`} label="Business type" value={s} onChange={(v) => { setS(v as Structure); touch('s'); }} options={(Object.keys(STRUCTURE_LABEL) as Structure[]).map((o) => ({ value: o, label: o === 'company' && cc === 'au' ? 'Proprietary company (Pty Ltd)' : STRUCTURE_LABEL[o] }))} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <NumberField id={`${id}-y`} label="How many years" value={years} onChange={(v) => { setYears(v); touch('y'); }} unit="years" min={1} max={50} help={company ? 'One yearly fee per year.' : 'Paid in set periods, cheapest mix.'} />
+        <NumberField id={`${id}-y`} label="How many years" value={years} onChange={(v) => { setYears(v); touch('y'); }} unit="years" min={1} max={50} help={company ? 'You pay the yearly fee once a year.' : 'Renewed in set periods.'} />
         {company
-          ? <Toggle id={`${id}-x`} label="Close it at the end?" options={[{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }]} value={close ? 'yes' : 'no'} onChange={(v) => { setClose(v === 'yes'); touch('x'); }} />
+          ? <Toggle id={`${id}-x`} label="Include the fee to close it at the end?" options={[{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }]} value={close ? 'yes' : 'no'} onChange={(v) => { setClose(v === 'yes'); touch('x'); }} />
           : <div />}
       </div>
       {company && (
         <details className="rounded-lg border border-navy-200 px-3 py-2">
-          <summary className="cursor-pointer text-sm font-semibold text-accent-700 underline">Change the other details (optional, usual choices already set) ▾</summary>
+          <summary className="cursor-pointer text-sm font-semibold text-accent-700 underline">More options: paper filing, name reservation (optional) ▾</summary>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <Toggle id={`${id}-m`} label="How you file" options={[{ value: 'online', label: 'Online' }, { value: 'paper', label: 'Paper' }]} value={method} onChange={(v) => { setMethod(v as Method); touch('m'); }} />
             <Toggle id={`${id}-r`} label={co.nameReservation != null ? 'Reserve the name first?' : co.nameReport != null ? 'Name pre-approval report?' : 'Reserve the name first?'} options={[{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }]} value={reserve ? 'yes' : 'no'} onChange={(v) => { setReserve(v === 'yes'); touch('r'); }} />
@@ -98,15 +98,17 @@ export default function CostTool({ id, methodHref, country, structure = 'company
   );
 
   const result = !cc ? (
-    <PickList title={`Choose your country. Official fees for a ${STRUCTURE_LABEL[s].toLowerCase()} kept ${yearsTxt}:`} onPick={(v) => { setC(v); touch('c'); }}
+    <PickList title={`Choose your country. Official fees for a ${STRUCTURE_LABEL[s].toLowerCase()} kept ${yearsTxt}${company && close ? ', then closed' : ''}:`} onPick={(v) => { setC(v); touch('c'); }}
       rows={COUNTRIES.map((o) => [o, f(plan({ country: o, structure: s, years: n, method: 'online', reserveName: false, close: company && close }).total, o)] as [Country, string])} />
   ) : (
     <>
       <MentionExemple lang="en" touched={touched} suppose={`Example for a ${(c === 'au' && company ? 'Pty Ltd company' : STRUCTURE_LABEL[s].toLowerCase())} in ${IN_NAME[c]} kept ${yearsTxt}`} />
-      <Head label={`Official fees, ${COUNTRY_NAME[c]}, over ${yearsTxt}`} value={f(p.total)} sub={company ? `${f(p.start)} to start, about ${f(p.yearly)} a year${close ? `, ${f(p.end)} to close` : ''}` : p.total === 0 ? 'Nothing to pay to a registry to trade under your own name' : `${f(p.total)} for the business name, nothing else to a registry`} />
+      <Head label={`Official fees, ${COUNTRY_NAME[c]}, over ${yearsTxt}`} value={f(p.total)} sub={company ? `${f(p.start)} to start, ${f(p.yearly)} a year${close ? `, ${f(p.end)} to close` : ''}` : p.total === 0 ? 'Nothing to pay to a registry to trade under your own name' : `${f(p.total)} for the business name, nothing else to a registry`} />
       {p.fellBack && <p className="mt-2 text-sm font-semibold text-navy-900">No paper route for some steps here: online fee shown.</p>}
       <Rows rows={p.lines.map((l) => [LINE_LABEL(l.key, s === 'company' ? c : (c === 'cafed' ? 'caon' : c), n), f(l.amount)] as [string, string])} />
       {p.notes.map((k) => <Note key={k}>{NOTE[k]}</Note>)}
+      <p className="mt-4 text-sm font-semibold text-navy-900">Same {yearsTxt}, each business type:</p>
+      <Rows rows={(['company', 'soleName', 'sole'] as Structure[]).map((o) => [o === 'company' ? `${c === 'au' ? 'Pty Ltd company' : 'Limited company'}${close ? ', closed at the end' : ''}` : STRUCTURE_LABEL[o], f(plan({ country: c, structure: o, years: n, method: 'online', reserveName: false, close }).total, o === 'soleName' && c === 'cafed' ? 'caon' : c), o === s] as [string, string, boolean])} />
       <details className="mt-3 text-sm text-navy-800">
         <summary className="cursor-pointer font-semibold text-accent-700 underline">Same choice in the other countries ▾</summary>
         <Rows rows={others} />

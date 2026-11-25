@@ -25,6 +25,7 @@ export function useCountry(page: Country | undefined, list: Country[]): [Country
   const choose = (v: Country | '') => {
     setC(v);
     try { if (v) localStorage.setItem(KEY, v); } catch { /* storage blocked */ }
+    if (v) window.dispatchEvent(new CustomEvent('csc-country', { detail: v })); // the mini-calculators of the page follow
   };
   return [c, choose];
 }

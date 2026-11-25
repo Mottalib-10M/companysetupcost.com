@@ -24,7 +24,8 @@
  * - `showIf` d'un champ : caché quand il ne change rien ; une valeur en mots longue passe sous son libellé.
  */
 import { LOCALE_TAG } from '../../data/site-config';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { COUNTRY_NAME } from '../../lib/engine/index';
 import NumberField from '../ui/NumberField';
 import SelectField from '../ui/SelectField';
 import { getSpec } from '../../lib/mini-specs';
@@ -33,7 +34,7 @@ import { deuxPoints, exempleSuppose, libellesTrame } from '../../lib/libelles-tr
 import { formatNumber } from '../../lib/format';
 import type { MiniInput } from '../../lib/mini-types';
 
-interface Props { kind: string; lang?: string; href?: string; title?: string; idPrefix?: string; defaults?: Record<string, number>; saisiParLeLecteur?: boolean;
+interface Props { /** companysetupcost.com : pays de la page (code moteur) ; sinon le pays choisi par le lecteur. */ pays?: string; kind: string; lang?: string; href?: string; title?: string; idPrefix?: string; defaults?: Record<string, number>; saisiParLeLecteur?: boolean;
   /** Champs fixés par la page : gardés à `defaults[id]` (sinon `def`), non affichés comme champs, nommés sous le formulaire. */
   locked?: string[];
   /** Ce que suppose l'exemple sur cette page ; remplace `spec.exemple`. */
@@ -42,10 +43,20 @@ interface Props { kind: string; lang?: string; href?: string; title?: string; id
 /** Une valeur en mots longue (« Not eligible: 150 hours needed ») passe sous son libellé au lieu d'être coincée à droite. */
 export const valeurEnMots = (x: string) => x.length > 12 && /\p{L}{3}/u.test(x);
 
-export default function MiniSim({ kind, lang = 'en', href, title, idPrefix = 'm', defaults = {}, saisiParLeLecteur = false, locked = [], exemple }: Props) {
+export default function MiniSim({ pays, kind, lang = 'en', href, title, idPrefix = 'm', defaults = {}, saisiParLeLecteur = false, locked = [], exemple }: Props) {
   const spec = getSpec(kind, lang);
   const [v, setV] = useState<Record<string, number>>(() => Object.fromEntries(spec.inputs.map((i) => [i.id, defaults[i.id] ?? i.def])));
   const [touched, setTouched] = useState<Record<string, boolean>>(() => (saisiParLeLecteur ? Object.fromEntries(spec.inputs.map((i) => [i.id, true])) : {}));
+  // companysetupcost.com (testeurs du 2026-11-25) : le champ pays suit la page, sinon le choix mémorisé du lecteur, puis le calculateur principal.
+  useEffect(() => {
+    const ci = spec.inputs.find((i) => i.id === 'c' && i.options);
+    if (!ci) return;
+    const apply = (code?: string | null) => { const o = code ? ci.options!.find((x) => x.label === (COUNTRY_NAME as Record<string, string>)[code]) : undefined; if (o) setV((s) => ({ ...s, c: Number(o.value) })); };
+    if (pays) apply(pays); else { try { apply(localStorage.getItem('csc-country')); } catch { /* storage blocked */ } }
+    const on = (e: Event) => apply((e as CustomEvent<string>).detail);
+    window.addEventListener('csc-country', on);
+    return () => window.removeEventListener('csc-country', on);
+  }, []);
   const out = useMemo(() => spec.run(v, touched), [v, spec, touched]);
   const set = (id: string) => (x: number) => { setV((o) => ({ ...o, [id]: x })); setTouched((o) => (o[id] ? o : { ...o, [id]: true })); };
   const fid = (id: string) => `${idPrefix}-${kind}-${id}`;

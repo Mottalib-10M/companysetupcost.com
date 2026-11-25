@@ -1,0 +1,1 @@
+1f780ce — build local du 2026-11-25, captures reports/test-naif-2026-11-25-tour02/captures

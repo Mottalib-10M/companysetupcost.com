@@ -43,10 +43,10 @@ const miniHref = ROUTES.some((r) => r.id === cible) && cible !== page.id ? route
       </div>
     )}
     <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} sentences={1} class="mb-3 mt-6" />
-    {page.mini && <MiniSim client:load spacing="mb-4 mt-3" kind={page.mini} lang={lang} href={miniHref} />}
+    {page.mini && <MiniSim client:load spacing="mb-4 mt-3" kind={page.mini} lang={lang} href={miniHref} pays={page.outil?.country as string | undefined} />}
     <p class="mb-8 text-sm text-navy-700">Site published by <a href={route('about', lang)} class="underline hover:text-navy-900">{AUTHOR_NAME}</a> (the company that runs this site), independent of every registry and formation agent · <a href={route('editorial', lang)} class="underline hover:text-navy-900">{ui.editorialPolicy}</a> · <a href={methodHref} class="underline hover:text-navy-900">{label('method', lang)}</a></p>
     <div class="prose prose-slate max-w-none">
-      {parts.map((p, i) => i % 2 === 0 ? <Fragment set:html={p} /> : <div class="mini-bloc"><MiniSim client:load kind={p} lang={lang} href={miniHref} /></div>)}
+      {parts.map((p, i) => i % 2 === 0 ? <Fragment set:html={p} /> : <div class="mini-bloc"><MiniSim client:load kind={p} lang={lang} href={miniHref} pays={page.outil?.country as string | undefined} /></div>)}
     </div>
   </article>
 </PageLayout>

@@ -38,7 +38,7 @@ ${h.table(['Filing', 'CRO fee'], [['Register a company (form A1, online)', h.m(i
 <h2>The yearly cycle</h2>
 <p>Every company has an annual return date. The first falls six months after registration; after that, once a year. The return is filed within 56 days of that date with ${h.m(ie.annual.online, 'ie')}. Late, the daily fee runs until the ceiling:</p>
 ${h.table(['Days late', 'Late fee', 'Total with the return'], [1, 30, 100, 360].map((d) => { const l = h.M.latePenalty('ie', d).amount; return [String(d), h.m(l, 'ie'), h.m(l + ie.annual.online, 'ie')]; }), 'CRO annual return filed late', ['l', 'r', 'r'])}
-<p>Over the years, the CRO fees stay low for a company that files on time: ${h.m(pl('ie', 5, false).total, 'ie')} over five years, registration included.</p>
+<p>Over the years, the CRO fees stay low for a company that files on time: ${h.m(pl('ie', 5, false).total, 'ie')} over five years, registration included, or ${h.m(pl('ie', 5, true).total, 'ie')} if you also close it at the end.</p>
 <h2>Sole trader with a business name</h2>
 <p>A sole trader in Ireland registers with Revenue, at no cost. Trading under any name other than their own full name means registering that business name with the CRO for ${h.m(c.ie.businessName.fee, 'ie')}, as set out on ${h.src('ieBusinessName', 'gov.ie')}. The registration does not protect the name as a trade mark. More on ${h.a('register-a-business-name', 'registering a business name')}.</p>`;
     },

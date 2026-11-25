@@ -21,6 +21,15 @@ const WAIT: Record<Country, string> = {
   nz: 'Public notice first; objections within 20 working days',
 };
 const FORM: Record<Country, string> = { uk: 'Form DS01', ie: 'Form H15', cafed: 'Articles of dissolution', caon: 'Articles of dissolution', au: 'Form 6010', nz: 'Online removal application' };
+/** What to do, in order, in the chosen country (naive tester 2026-11-25: « I have the fee, but where and how in Ireland? »). `{fee}` = registry fee. */
+const STEPS: Record<Country, string[]> = {
+  uk: ['Stop trading and pay any debts: the company must not have traded or changed its name in the last 3 months.', 'Apply with form DS01 (online: {fee}).', 'Within 7 days, send a copy to the directors, shareholders, staff and anyone the company owes.', 'Companies House publishes a notice in the Gazette and strikes the company off 2 months later if nobody objects.'],
+  ie: ['Make sure every annual return has been filed.', 'Ask Revenue for a letter saying it does not object to the strike-off.', 'Pass a special resolution (a written decision of the shareholders) and file form H15 on CORE, paying {fee}.', 'The CRO publishes a notice, then strikes the company off if nobody objects.'],
+  cafed: ['Pay the debts and share out anything left between the shareholders.', 'The shareholders approve the closure by special resolution.', 'File articles of dissolution (form 17) with Corporations Canada: {fee}.'],
+  caon: ['Pay the debts and share out anything left between the shareholders.', 'The shareholders approve the closure by special resolution.', 'File articles of dissolution on the Ontario Business Registry, paying {fee}.'],
+  au: ['Check that all members agree, the company has stopped trading and owes nothing.', 'Lodge form 6010 with ASIC, paying {fee}.', 'ASIC publishes a notice and deregisters the company 2 months later.'],
+  nz: ['Make sure the company owes nothing and its annual returns are filed.', 'The shareholders approve the removal.', 'Apply online to the Companies Office: {fee}.', 'A public notice follows; the company is removed if nobody objects within 20 working days.'],
+};
 interface Props { id: string; lang: 'en'; methodHref?: string; country?: Country }
 
 export default function CloseTool({ id, methodHref, country }: Props) {
@@ -65,6 +74,8 @@ export default function CloseTool({ id, methodHref, country }: Props) {
         ...(back && r.restore != null ? [['Close, then reopen', f(total), true] as [string, string, boolean]] : []),
       ]} />
       {back && r.restore == null && <Note>This registry publishes no flat fee to reopen a company: it has its own procedure.</Note>}
+      <p className="mt-4 text-sm font-semibold text-navy-900">What to do, in order, in {IN_NAME[c]}</p>
+      <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm text-navy-900">{STEPS[c].map((t) => <li key={t}>{t.replace('{fee}', r.close === 0 ? 'no fee' : f(r.close))}</li>)}</ol>
       <Officiel link={CLOSE[c]} verb="Apply directly with" />
       <Note>Only for a company that owes nothing. If it still owes money it cannot pay, it must go through a liquidator (a professional appointed to wind it up), at a far higher cost. {methodHref && <a href={methodHref} className="underline">How we count</a>}</Note>
     </>
