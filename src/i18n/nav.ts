@@ -8,8 +8,10 @@ const GROUP_LABEL: Record<Group, string> = { register: 'Register', names: 'Sole 
 const GROUP_FULL: Record<Group, string> = { register: 'Register a company', names: 'Sole trader and business names', close: 'Yearly fees, penalties and closing' };
 export const label = (id: string, _lang: Locale) => CORE[id] ?? pageById(id)?.en.nav ?? id;
 const link = (id: string, lang: Locale): NavLink => ({ href: route(id, lang), label: label(id, lang) });
-const inGroup = (g: Group, lang: Locale) => PAGES.filter((p) => p.group === g).sort((a, b) => a.order - b.order).map((p) => link(p.id, lang));
-export const navCategories = (lang: Locale, court = true): NavCategory[] => GROUPS.map((g) => ({ label: (court ? GROUP_LABEL : GROUP_FULL)[g], links: inGroup(g, lang) })).filter((c) => c.links.length);
+/** Short top menu (testers 2026-11-25): narrow pages stay on the home page, in the footer and in related links. */
+const HORS_MENU = new Set(['register-company-name', 'trade-name-registration', 'strike-off-a-company']);
+const inGroup = (g: Group, lang: Locale, court = false) => PAGES.filter((p) => p.group === g && !(court && HORS_MENU.has(p.id))).sort((a, b) => a.order - b.order).map((p) => link(p.id, lang));
+export const navCategories = (lang: Locale, court = true): NavCategory[] => GROUPS.map((g) => ({ label: (court ? GROUP_LABEL : GROUP_FULL)[g], links: inGroup(g, lang, court) })).filter((c) => c.links.length);
 export const navDirect = (_lang: Locale): NavLink[] => [];
 export const footerColumns = (lang: Locale): NavCategory[] => [...navCategories(lang, false), { label: 'Site', links: ['home', 'method', 'about', 'contact', 'editorial', 'widget', 'terms', 'privacy', 'cookies'].map((i) => link(i, lang)) }];
 export const popularLinks = (_lang: Locale): NavLink[] => [];

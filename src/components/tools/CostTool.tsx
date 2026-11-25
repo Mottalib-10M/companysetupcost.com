@@ -19,7 +19,7 @@ interface Props { id: string; lang: 'en'; methodHref?: string; country?: Country
 export const STRUCTURE_LABEL: Record<Structure, string> = {
   sole: 'Sole trader, own name',
   soleName: 'Sole trader with a business name',
-  company: 'Limited company (Pty Ltd in Australia)',
+  company: 'Limited company',
 };
 const LINE_LABEL = (key: string, c: Country, years: number): string => ({
   register: `Registration with ${C(c).registry}`,
@@ -75,7 +75,7 @@ export default function CostTool({ id, methodHref, country, structure = 'company
     <>
       <div className="grid gap-4 sm:grid-cols-2">
         <CountryChips id={`${id}-c`} label="Country" list={COUNTRIES} value={cc} onChange={(v) => { setC(v); touch('c'); }} />
-        <SelectField id={`${id}-s`} label="Business type" value={s} onChange={(v) => { setS(v as Structure); touch('s'); }} options={(Object.keys(STRUCTURE_LABEL) as Structure[]).map((o) => ({ value: o, label: STRUCTURE_LABEL[o] }))} />
+        <SelectField id={`${id}-s`} label="Business type" value={s} onChange={(v) => { setS(v as Structure); touch('s'); }} options={(Object.keys(STRUCTURE_LABEL) as Structure[]).map((o) => ({ value: o, label: o === 'company' && cc === 'au' ? 'Proprietary company (Pty Ltd)' : STRUCTURE_LABEL[o] }))} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <NumberField id={`${id}-y`} label="How many years" value={years} onChange={(v) => { setYears(v); touch('y'); }} unit="years" min={1} max={50} help={company ? 'One yearly fee per year.' : 'Paid in set periods, cheapest mix.'} />
@@ -102,7 +102,7 @@ export default function CostTool({ id, methodHref, country, structure = 'company
       rows={COUNTRIES.map((o) => [o, f(plan({ country: o, structure: s, years: n, method: 'online', reserveName: false, close: company && close }).total, o)] as [Country, string])} />
   ) : (
     <>
-      <MentionExemple lang="en" touched={touched} suppose={`Example for a ${STRUCTURE_LABEL[s].toLowerCase()} in ${IN_NAME[c]} kept ${yearsTxt}`} />
+      <MentionExemple lang="en" touched={touched} suppose={`Example for a ${(c === 'au' && company ? 'Pty Ltd company' : STRUCTURE_LABEL[s].toLowerCase())} in ${IN_NAME[c]} kept ${yearsTxt}`} />
       <Head label={`Official fees, ${COUNTRY_NAME[c]}, over ${yearsTxt}`} value={f(p.total)} sub={company ? `${f(p.start)} to start, about ${f(p.yearly)} a year${close ? `, ${f(p.end)} to close` : ''}` : p.total === 0 ? 'Nothing to pay to a registry to trade under your own name' : `${f(p.total)} for the business name, nothing else to a registry`} />
       {p.fellBack && <p className="mt-2 text-sm font-semibold text-navy-900">No paper route for some steps here: online fee shown.</p>}
       <Rows rows={p.lines.map((l) => [LINE_LABEL(l.key, s === 'company' ? c : (c === 'cafed' ? 'caon' : c), n), f(l.amount)] as [string, string])} />
