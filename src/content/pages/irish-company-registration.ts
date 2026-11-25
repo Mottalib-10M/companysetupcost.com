@@ -2,7 +2,7 @@ import { defineGuide } from '../../lib/guide-types';
 import { K } from '../k';
 export default defineGuide({
   id: 'irish-company-registration', group: 'register', order: 2, tool: 'cost', mini: 'late_ie', miniHref: 'late-filing-penalties',
-  outil: { country: 'ie', lockCountry: true, structure: 'company', years: 5 },
+  outil: { country: 'ie', structure: 'company', years: 5 },
   related: ['register-a-business-name', 'late-filing-penalties', 'close-a-business', 'sole-trader-vs-limited-company'],
   sources: ['croFees', 'ieBusinessName', 'ieRevenue'],
   en: {

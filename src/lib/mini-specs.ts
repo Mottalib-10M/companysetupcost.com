@@ -66,7 +66,7 @@ const SPECS: Record<string, () => MiniSpec> = {
   close: () => ({
     title: 'Closing a company: fee and safety net', cta: 'How to close, country by country',
     inputs: [{ id: 'c', label: 'Country', def: 0, options: COUNTRY_OPTS() }],
-    exemple: (v) => `Example for a solvent company in ${IN_NAME[pick(COUNTRIES, v.c)]}`,
+    exemple: (v) => `Example for a company that owes nothing, in ${IN_NAME[pick(COUNTRIES, v.c)]}`,
     run: (v) => {
       const c = pick(COUNTRIES, v.c); const r = closing(c, 'online');
       return { head: ['Registry fee to close', r.close === 0 ? 'No fee' : money(r.close, c)], rows: [['Fee to restore it later', r.restore != null ? money(r.restore, c) : 'No flat fee published']] };

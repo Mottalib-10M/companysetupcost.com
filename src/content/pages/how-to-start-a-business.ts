@@ -2,7 +2,7 @@ import { defineGuide } from '../../lib/guide-types';
 import { K } from '../k';
 export default defineGuide({
   id: 'how-to-start-a-business', group: 'names', order: 5, tool: 'cost', mini: 'sole_vs_co', miniHref: 'sole-trader-vs-limited-company',
-  outil: { country: 'uk', structure: 'sole', years: 1 },
+  outil: { structure: 'sole', years: 1 },
   related: ['sole-trader-registration', 'sole-trader-vs-limited-company', 'register-company-name', 'close-a-business'],
   sources: ['chFormation', 'ukSole', 'auSole', 'auAbn', 'ieRevenue', 'isedIncorp', 'nzNzbn'],
   en: {

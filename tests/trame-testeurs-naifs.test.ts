@@ -336,6 +336,7 @@ describe('9. champs repliés : valeur actuelle visible', () => {
   });
 });
 
+// Adapté dans ce site (companysetupcost.com, 2026-11-25) : libellé en clair « change the answers above », pas « change any figure » (testeurs naïfs).
 describe('10. mention d’exemple : ce que l’exemple suppose (2026-11-09)', () => {
   const base = {
     title: 'T', cta: 'Full calculator',
@@ -345,9 +346,9 @@ describe('10. mention d’exemple : ce que l’exemple suppose (2026-11-09)', ()
   it('la spec dit ce que l’exemple suppose (texte ou fonction des valeurs de la page)', () => {
     autre.spec = { ...base, exemple: (v: Record<string, number>) => `Example for a ${v.age}-year-old with a £${v.pret.toLocaleString('en-GB')} mortgage` };
     const h = renderToStaticMarkup(createElement(MiniSim, { kind: 'k', lang: 'en', defaults: { age: 52 } }));
-    expect(h).toContain('<strong class="font-semibold">Example for a 52-year-old with a £180,000 mortgage</strong> — change any figure to see your own result');
+    expect(h).toContain('<strong class="font-semibold">Example for a 52-year-old with a £180,000 mortgage</strong> — change the answers above to see your own total');
     const a = renderToStaticMarkup(createElement(MiniSimAutonome, { kind: 'k', lang: 'en' }));
-    expect(a).toContain('Example for a 40-year-old with a £180,000 mortgage</strong> — change any figure');
+    expect(a).toContain('Example for a 40-year-old with a £180,000 mortgage</strong> — change the answers above');
     autre.spec = { ...base, exemple: 'Example for a single person' };
     expect(renderToStaticMarkup(createElement(MiniSim, { kind: 'k', lang: 'en', exemple: 'Example for a couple in Texas' }))).toContain('Example for a couple in Texas</strong>');
     autre.spec = null;

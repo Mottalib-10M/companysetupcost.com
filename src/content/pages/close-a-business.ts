@@ -2,7 +2,7 @@ import { defineGuide } from '../../lib/guide-types';
 import { K } from '../k';
 export default defineGuide({
   id: 'close-a-business', group: 'close', order: 0, tool: 'close',
-  outil: { country: 'uk' },
+  outil: {},
   related: ['strike-off-a-company', 'late-filing-penalties', 'sole-trader-vs-limited-company', 'how-to-start-a-business'],
   sources: ['chStrikeOff', 'croFees', 'isedFees', 'onFees', 'asicDereg', 'nzRemoval'],
   en: {

@@ -7,7 +7,8 @@ import NumberField from '../ui/NumberField';
 import Toggle from '../ui/Toggle';
 import { Shell, Head, Rows, Note } from '../calc/kit';
 import MentionExemple from '../calc/MentionExemple';
-import CountryChips from './CountryChips';
+import CountryChips, { useCountry, PickList } from './CountryChips';
+import { Officiel, LATE as OFFICIAL } from './official';
 import { latePenalty, money, COUNTRY_NAME, IN_NAME, type Country } from '../../lib/engine/index';
 import { readParams, updateURL } from '../../lib/url-state';
 
@@ -17,21 +18,21 @@ const WHAT: Record<string, string> = {
   ie: 'Annual return (form B1) filed late at the CRO',
   au: 'Annual review fee paid late, or company details updated late, at ASIC',
 };
-interface Props { id: string; lang: 'en'; methodHref?: string; country?: Country; lockCountry?: boolean; days?: number }
+interface Props { id: string; lang: 'en'; methodHref?: string; country?: Country; days?: number }
 
-export default function LateTool({ id, methodHref, country = 'uk', lockCountry = false, days: d0 = 45 }: Props) {
-  const [c, setC] = useState<Country>(country);
+export default function LateTool({ id, methodHref, country, days: d0 = 45 }: Props) {
+  const [cc, setC] = useCountry(country, LATE);
+  const c: Country = cc || 'uk'; // shortcut: computed for the UK while no country is chosen, never shown
   const [days, setDays] = useState(d0);
   const [repeat, setRepeat] = useState(false);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const touch = (k: string) => setTouched((t) => ({ ...t, [k]: true }));
   useEffect(() => {
     const u = readParams(window.location.search);
-    const pc = u.get('c'); if (!lockCountry && pc && (LATE as string[]).includes(pc)) setC(pc as Country);
     const pd = Number(u.get('d')); if (pd > 0) setDays(pd);
     if (u.get('r') === '1') setRepeat(true);
-  }, [lockCountry]);
-  useEffect(() => { updateURL({ c: lockCountry ? undefined : c, d: days, r: repeat ? 1 : undefined }); }, [c, days, repeat, lockCountry]);
+  }, []);
+  useEffect(() => { updateURL({ c: cc || undefined, d: days, r: repeat ? 1 : undefined }); }, [cc, days, repeat]);
   const n = Math.max(0, Math.round(days || 0));
   const r = latePenalty(c, n, c === 'uk' && repeat);
   const f = (x: number, cc: Country = c) => money(x, cc, 0);
@@ -43,20 +44,22 @@ export default function LateTool({ id, methodHref, country = 'uk', lockCountry =
   const form = (
     <>
       <div className="grid gap-4 sm:grid-cols-2">
-        {lockCountry
-          ? <div className="grid grid-rows-subgrid row-span-3 content-start gap-y-0"><span className="mb-1 block text-sm font-medium text-navy-700">Country</span><p data-fixe className="flex h-12 items-center rounded-lg border border-navy-200 bg-navy-50 px-3 text-navy-900">Set by this page: {COUNTRY_NAME[c]}</p></div>
-          : <div className="sm:col-span-2"><CountryChips id={`${id}-c`} label="Pick your country" list={LATE} value={c} onChange={(v) => { setC(v); touch('c'); }} /></div>}
+        <CountryChips id={`${id}-c`} label="Country" list={LATE} value={cc} onChange={(v) => { setC(v); touch('c'); }} />
         <NumberField id={`${id}-d`} label="Days late" value={days} onChange={(v) => { setDays(v); touch('d'); }} unit="days" min={0} max={3650} help="Count from the deadline to the day it reaches the registry." />
       </div>
       {c === 'uk' && <div className="grid gap-4 sm:grid-cols-2"><Toggle id={`${id}-r`} label="Accounts also late last year?" options={[{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }]} value={repeat ? 'yes' : 'no'} onChange={(v) => { setRepeat(v === 'yes'); touch('r'); }} /></div>}
     </>
   );
-  const result = (
+  const result = !cc ? (
+    <PickList title={`Choose your country. Penalty for a filing ${n} days late (only these three charge one):`} onPick={(v) => { setC(v); touch('c'); }}
+      rows={LATE.map((o) => [o, money(latePenalty(o, n).amount, o, 0)] as [Country, string])} />
+  ) : (
     <>
       <MentionExemple lang="en" touched={touched} suppose={`Example for a filing ${n} days late in ${IN_NAME[c]}`} />
       <Head label={`Late penalty, ${COUNTRY_NAME[c]}`} value={f(r.amount)} sub={n === 0 ? 'On time: no penalty' : WHAT[c]} />
       {c === 'uk' && repeat && n > 0 && <p className="mt-2 text-sm font-semibold text-navy-900">Doubled: accounts late two years in a row.</p>}
       <Rows rows={steps} />
+      <Officiel link={OFFICIAL[c]} verb="Official rules:" />
       <Note>{c === 'uk' ? 'Companies House sends the penalty notice on its own; you can appeal only with a reason outside your control.' : c === 'ie' ? 'The CRO adds the late fee when the return is filed.' : 'ASIC charges the late fee on top of the annual review fee.'} {methodHref && <a href={methodHref} className="underline">How we count</a>}</Note>
     </>
   );

@@ -2,7 +2,7 @@ import { defineGuide } from '../../lib/guide-types';
 import { K } from '../k';
 export default defineGuide({
   id: 'register-company-name', group: 'register', order: 6, tool: 'cost', mini: 'bizname', miniHref: 'register-a-business-name',
-  outil: { country: 'nz', structure: 'company', lockStructure: true, years: 5 },
+  outil: { structure: 'company', years: 5 },
   related: ['register-a-business-name', 'trade-name-registration', 'register-a-limited-company', 'nz-company-registration'],
   sources: ['chName', 'asicSteps', 'nzFees', 'isedFees', 'asicFees'],
   en: {

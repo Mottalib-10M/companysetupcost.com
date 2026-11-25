@@ -9,11 +9,12 @@ import NumberField from '../ui/NumberField';
 import Toggle from '../ui/Toggle';
 import { Shell, Head, Rows, Note } from '../calc/kit';
 import MentionExemple from '../calc/MentionExemple';
-import CountryChips from './CountryChips';
+import CountryChips, { useCountry, PickList } from './CountryChips';
+import { Officiel, REGISTER, SOLE } from './official';
 import { plan, money, COUNTRIES, COUNTRY_NAME, IN_NAME, C, type Country, type Structure, type Method } from '../../lib/engine/index';
 import { readParams, updateURL } from '../../lib/url-state';
 
-interface Props { id: string; lang: 'en'; methodHref?: string; country?: Country; lockCountry?: boolean; structure?: Structure; lockStructure?: boolean; years?: number; close?: boolean }
+interface Props { id: string; lang: 'en'; methodHref?: string; country?: Country; structure?: Structure; years?: number; close?: boolean }
 
 export const STRUCTURE_LABEL: Record<Structure, string> = {
   sole: 'Sole trader, own name',
@@ -39,8 +40,9 @@ const NOTE: Record<string, string> = {
   soleOntario: 'Sole proprietors do not register federally in Canada: the business name figures are Ontario’s.',
 };
 
-export default function CostTool({ id, methodHref, country = 'uk', lockCountry = false, structure = 'company', lockStructure = false, years: y0 = 5, close: x0 = true }: Props) {
-  const [c, setC] = useState<Country>(country);
+export default function CostTool({ id, methodHref, country, structure = 'company', years: y0 = 5, close: x0 = true }: Props) {
+  const [cc, setC] = useCountry(country, COUNTRIES);
+  const c: Country = cc || 'uk'; // shortcut: figures computed for the UK while no country is chosen, never shown
   const [s, setS] = useState<Structure>(structure);
   const [years, setYears] = useState(y0);
   const [method, setMethod] = useState<Method>('online');
@@ -53,14 +55,13 @@ export default function CostTool({ id, methodHref, country = 'uk', lockCountry =
 
   useEffect(() => {
     const u = readParams(window.location.search);
-    const pc = u.get('c'); if (!lockCountry && pc && (COUNTRIES as string[]).includes(pc)) setC(pc as Country);
-    const ps = u.get('s'); if (!lockStructure && ps && ps in STRUCTURE_LABEL) setS(ps as Structure);
+    const ps = u.get('s'); if (ps && ps in STRUCTURE_LABEL) setS(ps as Structure);
     const py = Number(u.get('y')); if (py > 0) setYears(py);
     if (u.get('m') === 'paper') setMethod('paper');
     if (u.get('r') === '1') setReserve(true);
     if (u.get('x') === '0') setClose(false);
-  }, [lockCountry, lockStructure]);
-  useEffect(() => { updateURL({ c: lockCountry ? undefined : c, s: lockStructure ? undefined : s, y: years, m: method === 'paper' ? 'paper' : undefined, r: reserve ? 1 : undefined, x: close ? undefined : 0 }); }, [c, s, years, method, reserve, close, lockCountry, lockStructure]);
+  }, []);
+  useEffect(() => { updateURL({ c: cc || undefined, s, y: years, m: method === 'paper' ? 'paper' : undefined, r: reserve ? 1 : undefined, x: close ? undefined : 0 }); }, [cc, s, years, method, reserve, close]);
 
   const n = Math.max(1, Math.min(50, Math.round(years || 1)));
   const company = s === 'company';
@@ -73,12 +74,8 @@ export default function CostTool({ id, methodHref, country = 'uk', lockCountry =
   const form = (
     <>
       <div className="grid gap-4 sm:grid-cols-2">
-        {lockCountry
-          ? <div className="grid grid-rows-subgrid row-span-3 content-start gap-y-0"><span className="mb-1 block text-sm font-medium text-navy-700">Country</span><p data-fixe className="flex h-12 items-center rounded-lg border border-navy-200 bg-navy-50 px-3 text-navy-900">Set by this page: {COUNTRY_NAME[c]}</p></div>
-          : <div className="sm:col-span-2"><CountryChips id={`${id}-c`} label="Pick your country" list={COUNTRIES} value={c} onChange={(v) => { setC(v); touch('c'); }} /></div>}
-        {lockStructure
-          ? <div className="grid grid-rows-subgrid row-span-3 content-start gap-y-0"><span className="mb-1 block text-sm font-medium text-navy-700">Business type</span><p data-fixe className="flex h-12 items-center rounded-lg border border-navy-200 bg-navy-50 px-3 text-navy-900">Set by this page: {STRUCTURE_LABEL[s]}</p></div>
-          : <SelectField id={`${id}-s`} label="Business type" value={s} onChange={(v) => { setS(v as Structure); touch('s'); }} options={(Object.keys(STRUCTURE_LABEL) as Structure[]).map((o) => ({ value: o, label: STRUCTURE_LABEL[o] }))} />}
+        <CountryChips id={`${id}-c`} label="Country" list={COUNTRIES} value={cc} onChange={(v) => { setC(v); touch('c'); }} />
+        <SelectField id={`${id}-s`} label="Business type" value={s} onChange={(v) => { setS(v as Structure); touch('s'); }} options={(Object.keys(STRUCTURE_LABEL) as Structure[]).map((o) => ({ value: o, label: STRUCTURE_LABEL[o] }))} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <NumberField id={`${id}-y`} label="How many years" value={years} onChange={(v) => { setYears(v); touch('y'); }} unit="years" min={1} max={50} help={company ? 'One yearly fee per year.' : 'Paid in set periods, cheapest mix.'} />
@@ -100,7 +97,10 @@ export default function CostTool({ id, methodHref, country = 'uk', lockCountry =
     </>
   );
 
-  const result = (
+  const result = !cc ? (
+    <PickList title={`Choose your country. Official fees for a ${STRUCTURE_LABEL[s].toLowerCase()} kept ${yearsTxt}:`} onPick={(v) => { setC(v); touch('c'); }}
+      rows={COUNTRIES.map((o) => [o, f(plan({ country: o, structure: s, years: n, method: 'online', reserveName: false, close: company && close }).total, o)] as [Country, string])} />
+  ) : (
     <>
       <MentionExemple lang="en" touched={touched} suppose={`Example for a ${STRUCTURE_LABEL[s].toLowerCase()} in ${IN_NAME[c]} kept ${yearsTxt}`} />
       <Head label={`Official fees, ${COUNTRY_NAME[c]}, over ${yearsTxt}`} value={f(p.total)} sub={company ? `${f(p.start)} to start, about ${f(p.yearly)} a year${close ? `, ${f(p.end)} to close` : ''}` : p.total === 0 ? 'Nothing to pay to a registry to trade under your own name' : `${f(p.total)} for the business name, nothing else to a registry`} />
@@ -112,6 +112,7 @@ export default function CostTool({ id, methodHref, country = 'uk', lockCountry =
         <Rows rows={others} />
         <Note>Online fees, each in its own currency, not converted.</Note>
       </details>
+      <Officiel link={(company ? REGISTER : SOLE)[c]} verb="Register directly with" />
       <p className="mt-3 text-sm font-semibold text-navy-900">Registry fees only. A company usually also pays an accountant and is taxed differently from a sole trader.</p>
       <Note>{methodHref && <a href={methodHref} className="underline">How we count</a>}</Note>
     </>

@@ -6,7 +6,8 @@ import { useEffect, useState } from 'react';
 import Toggle from '../ui/Toggle';
 import { Shell, Head, Rows, Note } from '../calc/kit';
 import MentionExemple from '../calc/MentionExemple';
-import CountryChips from './CountryChips';
+import CountryChips, { useCountry, PickList } from './CountryChips';
+import { Officiel, CLOSE } from './official';
 import { closing, money, COUNTRIES, COUNTRY_NAME, IN_NAME, type Country, type Method } from '../../lib/engine/index';
 import { readParams, updateURL } from '../../lib/url-state';
 
@@ -20,30 +21,28 @@ const WAIT: Record<Country, string> = {
   nz: 'Public notice first; objections within 20 working days',
 };
 const FORM: Record<Country, string> = { uk: 'Form DS01', ie: 'Form H15', cafed: 'Articles of dissolution', caon: 'Articles of dissolution', au: 'Form 6010', nz: 'Online removal application' };
-interface Props { id: string; lang: 'en'; methodHref?: string; country?: Country; lockCountry?: boolean }
+interface Props { id: string; lang: 'en'; methodHref?: string; country?: Country }
 
-export default function CloseTool({ id, methodHref, country = 'uk', lockCountry = false }: Props) {
-  const [c, setC] = useState<Country>(country);
+export default function CloseTool({ id, methodHref, country }: Props) {
+  const [cc, setC] = useCountry(country, COUNTRIES);
+  const c: Country = cc || 'uk'; // shortcut: computed for the UK while no country is chosen, never shown
   const [method, setMethod] = useState<Method>('online');
   const [back, setBack] = useState(false);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const touch = (k: string) => setTouched((t) => ({ ...t, [k]: true }));
   useEffect(() => {
     const u = readParams(window.location.search);
-    const pc = u.get('c'); if (!lockCountry && pc && (COUNTRIES as string[]).includes(pc)) setC(pc as Country);
     if (u.get('m') === 'paper') setMethod('paper');
     if (u.get('b') === '1') setBack(true);
-  }, [lockCountry]);
-  useEffect(() => { updateURL({ c: lockCountry ? undefined : c, m: method === 'paper' ? 'paper' : undefined, b: back ? 1 : undefined }); }, [c, method, back, lockCountry]);
+  }, []);
+  useEffect(() => { updateURL({ c: cc || undefined, m: method === 'paper' ? 'paper' : undefined, b: back ? 1 : undefined }); }, [cc, method, back]);
   const r = closing(c, method);
   const f = (x: number) => money(x, c, x % 1 ? 2 : 0);
   const total = r.close + (back && r.restore != null ? r.restore : 0);
   const form = (
     <>
       <div className="grid gap-4 sm:grid-cols-2">
-        {lockCountry
-          ? <div className="grid grid-rows-subgrid row-span-3 content-start gap-y-0"><span className="mb-1 block text-sm font-medium text-navy-700">Country</span><p data-fixe className="flex h-12 items-center rounded-lg border border-navy-200 bg-navy-50 px-3 text-navy-900">Set by this page: {COUNTRY_NAME[c]}</p></div>
-          : <div className="sm:col-span-2"><CountryChips id={`${id}-c`} label="Where is the company registered?" list={COUNTRIES} value={c} onChange={(v) => { setC(v); touch('c'); }} /></div>}
+        <CountryChips id={`${id}-c`} label="Where is the company registered?" list={COUNTRIES} value={cc} onChange={(v) => { setC(v); touch('c'); }} />
         <Toggle id={`${id}-m`} label="How you apply" options={[{ value: 'online', label: 'Online' }, { value: 'paper', label: 'Paper' }]} value={method} onChange={(v) => { setMethod(v as Method); touch('m'); }} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -51,7 +50,10 @@ export default function CloseTool({ id, methodHref, country = 'uk', lockCountry 
       </div>
     </>
   );
-  const result = (
+  const result = !cc ? (
+    <PickList title="Choose the country. Registry fee to close a company that owes nothing:" onPick={(v) => { setC(v); touch('c'); }}
+      rows={COUNTRIES.map((o) => { const x = closing(o, 'online').close; return [o, x === 0 ? 'No fee' : money(x, o, x % 1 ? 2 : 0)] as [Country, string]; })} />
+  ) : (
     <>
       <MentionExemple lang="en" touched={touched} suppose={`Example for a company that owes nothing, in ${IN_NAME[c]} closed ${method === 'paper' ? 'on paper' : 'online'}`} />
       <Head label={`Registry fee to close, ${COUNTRY_NAME[c]}`} value={r.close === 0 ? 'No fee' : f(r.close)} rappel={r.close === 0 ? 'No fee' : f(r.close)} sub={WAIT[c]} />
@@ -63,6 +65,7 @@ export default function CloseTool({ id, methodHref, country = 'uk', lockCountry 
         ...(back && r.restore != null ? [['Close, then reopen', f(total), true] as [string, string, boolean]] : []),
       ]} />
       {back && r.restore == null && <Note>This registry publishes no flat fee to reopen a company: it has its own procedure.</Note>}
+      <Officiel link={CLOSE[c]} verb="Apply directly with" />
       <Note>Only for a company that owes nothing. If it still owes money it cannot pay, it must go through a liquidator (a professional appointed to wind it up), at a far higher cost. {methodHref && <a href={methodHref} className="underline">How we count</a>}</Note>
     </>
   );
