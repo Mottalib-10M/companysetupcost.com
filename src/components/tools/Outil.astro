@@ -1,0 +1,13 @@
+---
+/** Switch to the main tool of a page (src/content: `tool` and `outil`). */
+import CostTool from './CostTool';
+import LateTool from './LateTool';
+import CloseTool from './CloseTool';
+import type { Tool } from '../../lib/guide-types';
+interface Props { tool: Tool; lang: 'en'; id: string; opts?: Record<string, unknown>; methodHref?: string }
+const { tool, lang, id, opts = {}, methodHref } = Astro.props;
+const o = opts as any;
+---
+{tool === 'cost' && <CostTool client:load lang={lang} id={id} methodHref={methodHref} {...o} />}
+{tool === 'late' && <LateTool client:load lang={lang} id={id} methodHref={methodHref} {...o} />}
+{tool === 'close' && <CloseTool client:load lang={lang} id={id} methodHref={methodHref} {...o} />}

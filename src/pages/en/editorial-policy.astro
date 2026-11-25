@@ -1,0 +1,22 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { AUTHOR_NAME, CONTACT_EMAIL, LAST_UPDATED, SITE_NAMES } from '../../data/site-config';
+import { route } from '../../i18n/routes';
+const lang = 'en';
+---
+<PageLayout title={`Editorial policy – ${SITE_NAMES[lang]}`} description="How Company Setup Cost chooses its sources, checks every registry fee before publication, dates each amount, rereads the schedules and corrects an error once it is reported." lang={lang} noindex={true} breadcrumbs={[{ label: 'Editorial policy' }]} showAuthor={false}>
+  <div class="prose prose-slate max-w-none">
+    <h1>Editorial policy and corrections</h1>
+    <p>A wrong fee can make someone budget too little or pay an agent for nothing. Here is how we choose our figures and what we do when one is wrong.</p>
+    <h2>Responsibility</h2><p>{AUTHOR_NAME} answers for every fee and every rule summed up here. A figure that does not match its source can be reported to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+    <h2>Only official sources</h2>
+    <p>Fees come from the registries' own schedules: Companies House, the CRO, Corporations Canada, the Ontario Business Registry, ASIC and the New Zealand Companies Office. Rules come from the same registries and from GOV.UK, gov.ie, business.gov.au and their equivalents. No fee comes from a formation agent, a forum or a news article. Where we had to read an archived copy of an official page, we say so.</p>
+    <h2>No recommended provider</h2><p>We recommend no formation agent, bank or accountant, and none has paid to appear here.</p>
+    <h2>Checks before publication</h2><p>Every fee is a test in the code; an update that changes a fee without changing its test is blocked.</p>
+    <h2>Update schedule</h2><p>Schedules are reread at least every three months and whenever a registry announces a change; the date read is shown on every page.</p>
+    <h2>Handling errors</h2>
+    <ol><li>Check against the registry's schedule.</li><li>Fix the data file and add a test.</li><li>Show the new date on the pages concerned.</li></ol>
+    <h2>Independence</h2><p>No commercial link with any registry, agent, bank or accountant. Any such link would be stated plainly.</p>
+    <p>See also the <a href={route('method', lang)}>method</a>. Version: {LAST_UPDATED}.</p>
+  </div>
+</PageLayout>

@@ -1,0 +1,25 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { AUTHOR_NAME, CONTACT_EMAIL, AUTHOR_ROLE } from '../../data/site-config';
+import { route } from '../../i18n/routes';
+import { personSchema, organizationSchema, breadcrumbSchema, profilePageSchema } from '../../lib/seo';
+import { displayDate } from '../../lib/format';
+import { P } from '../../lib/engine/params';
+const lang = 'en';
+---
+<PageLayout title="Company Setup Cost: Who Publishes It and Why It Exists" description="Who publishes Company Setup Cost, why an independent page of official registry fees exists, where each figure comes from, and how to report an error to us." lang={lang} jsonLd={[personSchema(lang), organizationSchema(lang), profilePageSchema({ path: route('about', lang), lang }), breadcrumbSchema([{ name: 'Home', path: route('home', lang) }, { name: 'About', path: route('about', lang) }])]} breadcrumbs={[{ label: 'About' }]} hero={{ h1: 'About Company Setup Cost', intro: 'An independent page of official registry fees, published by Radif Partners.' }}>
+  <div class="prose prose-slate max-w-none">
+    <div class="not-prose mb-6"><p class="text-lg font-semibold text-navy-900">{AUTHOR_NAME}</p><p class="text-navy-700">{AUTHOR_ROLE[lang]}</p></div>
+    <p>Company Setup Cost is published by Radif Partners. It answers a question that sounds simple and rarely gets a straight answer: what does the state charge to register a business, to keep it each year, and to close it?</p>
+    <h2>Why this site exists</h2>
+    <p>Search for company registration costs and you mostly find formation agents, banks and law firms. Their pages mix the registry fee with their own packages, and many show fees that have since changed. Official registries give the fee, but one country and one step at a time, without the yearly fees or the cost of closing. We read the schedules of six registries, date every amount, and add them up over the years you choose.</p>
+    <h2>Where the figures come from</h2>
+    <p>From Companies House, the Companies Registration Office in Ireland, Corporations Canada, the Ontario Business Registry, ASIC and the New Zealand Companies Office, read on {displayDate(P.retrieved_at, 'en-GB')} and cited on every page. The calculation is set out in the <a href={route('method', lang)}>method</a>.</p>
+    <h2>What we are not</h2>
+    <p>Radif Partners is not a registry, a formation agent, an accountant or a law firm. We register nothing, sell no package, take no referral fee and ask for no contact details. Nothing here is legal, tax or accounting advice.</p>
+    <h2>Funding and data</h2>
+    <p>The site is free and needs no sign-up. The calculator runs in your browser: nothing you type is sent to us. If advertising ever appears, it will never sit above the calculator or be presented as advice.</p>
+    <h2>Write to us</h2>
+    <p>A fee has changed, a rule is summed up wrongly: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. See also the <a href={route('editorial', lang)}>editorial policy</a> and the <a href={route('terms', lang)}>legal notice</a>.</p>
+  </div>
+</PageLayout>

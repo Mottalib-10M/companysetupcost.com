@@ -1,0 +1,113 @@
+{
+  "_lisezmoi": "Every registry fee of the site lives here, never in the page text (MASTERFACTORY §4). Each amount was read on the official schedule named in `source` on retrieved_at. Amounts include any tax the registry adds (New Zealand: GST included). 2027: no registry had published its next schedule on 2026-11-25 (ASIC indexes on 1 July; Companies House reviews once a year; NZ review not adopted).",
+  "year": 2026,
+  "retrieved_at": "2026-11-25",
+  "valid_from": "2026-07-01",
+  "valid_to": "2027-06-30",
+  "next_year": { "published": false, "note": "2027 schedules not published on 2026-11-25" },
+  "countries": {
+    "uk": {
+      "currency": "GBP", "locale": "en-GB", "registry": "Companies House", "feesFrom": "2026-02-01", "source": "chFees",
+      "company": {
+        "register": { "online": 100, "paper": 124 }, "sameDay": 156,
+        "annual": { "online": 50, "paper": 110 },
+        "changeName": { "online": 20, "paper": 30 }, "changeNameSameDay": 85,
+        "close": { "online": 13, "paper": 18 }, "restore": 341,
+        "charge": { "online": 14, "paper": 24 },
+        "certifiedCopy": 22, "certifiedCopySameDay": 65
+      },
+      "businessName": null,
+      "soleThreshold": 1000,
+      "previous": { "register": 50, "until": "2026-01-31", "source": "chNews" },
+      "late": { "kind": "bands", "bands": [ { "months": 1, "fee": 150 }, { "months": 3, "fee": 375 }, { "months": 6, "fee": 750 }, { "months": 9999, "fee": 1500 } ], "repeatMultiplier": 2, "source": "chLate" }
+    },
+    "ie": {
+      "currency": "EUR", "locale": "en-IE", "registry": "Companies Registration Office (CRO)", "source": "croFees",
+      "company": {
+        "register": { "online": 50, "paper": null },
+        "annual": { "online": 20, "paper": 20 },
+        "close": { "online": 15, "paper": 15 }, "restore": 300,
+        "charge": { "online": 40, "paper": null }
+      },
+      "businessName": { "fee": 20, "years": null, "source": "ieBusinessName" },
+      "late": { "kind": "daily", "initial": 120, "perDay": 3, "max": 1200, "source": "croFees" }
+    },
+    "cafed": {
+      "currency": "CAD", "locale": "en-CA", "registry": "Corporations Canada", "source": "isedFees",
+      "company": {
+        "register": { "online": 200, "paper": null }, "express": 100,
+        "annual": { "online": 12, "paper": null },
+        "nameReport": 13.8, "amend": 200,
+        "close": { "online": 0, "paper": null }, "revokeIntent": 50
+      },
+      "businessName": null,
+      "late": null
+    },
+    "caon": {
+      "currency": "CAD", "locale": "en-CA", "registry": "Ontario Business Registry", "source": "onFees",
+      "company": {
+        "register": { "online": 300, "paper": 300 },
+        "annual": { "online": 0, "paper": 0 },
+        "amend": 150,
+        "close": { "online": 25, "paper": 25 }
+      },
+      "businessName": { "fee": 60, "years": 5, "source": "onFees" },
+      "late": null
+    },
+    "au": {
+      "currency": "AUD", "locale": "en-AU", "registry": "ASIC", "feesFrom": "2026-07-01", "source": "asicFees",
+      "company": {
+        "register": { "online": 636, "paper": 636 }, "registerNoShares": 524,
+        "annual": { "online": 342, "paper": 342 }, "annualSpecial": 70,
+        "nameReservation": 65,
+        "close": { "online": 52, "paper": 52 }
+      },
+      "businessName": { "y1": 47, "y3": 108, "source": "asicFees" },
+      "abn": 0,
+      "deregAssetLimit": 1000,
+      "late": { "kind": "two-step", "withinMonth": 102, "afterMonth": 428, "source": "asicReview" }
+    },
+    "nz": {
+      "currency": "NZD", "locale": "en-NZ", "registry": "New Zealand Companies Office", "feesFrom": "2022-07-01", "source": "nzFees",
+      "company": {
+        "register": { "online": 136.55, "paper": null },
+        "annual": { "online": 57.2, "paper": null },
+        "nameReservation": 11.5,
+        "close": { "online": 0, "paper": null }, "restore": 172.5
+      },
+      "businessName": null,
+      "nzbn": 0,
+      "late": null
+    }
+  },
+  "sources": {
+    "chFees": { "url": "https://www.gov.uk/government/publications/companies-house-fees/companies-house-fees", "label": { "en": "Companies House: Companies House fees (fees from 1 February 2026)" }, "published": "2026-09-25" },
+    "chNews": { "url": "https://www.gov.uk/government/news/companies-house-fees-are-changing-from-1-february-2026", "label": { "en": "Companies House: Companies House fees are changing from 1 February 2026" }, "published": "2025-11-05" },
+    "chLate": { "url": "https://www.gov.uk/annual-accounts/penalties-for-late-filing", "label": { "en": "GOV.UK: Company accounts, penalties for late filing" } },
+    "chRegister": { "url": "https://www.gov.uk/register-a-company-online", "label": { "en": "GOV.UK: Register your company (Companies House online service)" } },
+    "chFormation": { "url": "https://www.gov.uk/limited-company-formation", "label": { "en": "GOV.UK: Set up a limited company, step by step" } },
+    "chName": { "url": "https://www.gov.uk/limited-company-formation/choose-company-name", "label": { "en": "GOV.UK: Choose a company name" } },
+    "chConfirmation": { "url": "https://www.gov.uk/file-your-confirmation-statement-with-companies-house", "label": { "en": "GOV.UK: File your confirmation statement with Companies House" } },
+    "chStrikeOff": { "url": "https://www.gov.uk/strike-off-your-company-from-companies-register/apply-to-strike-off", "label": { "en": "GOV.UK: Strike off your limited company, apply to strike off (form DS01)" } },
+    "chClosing": { "url": "https://www.gov.uk/closing-a-limited-company", "label": { "en": "GOV.UK: Close a limited company" } },
+    "ukSole": { "url": "https://www.gov.uk/set-up-sole-trader", "label": { "en": "GOV.UK: Set up as a sole trader" } },
+    "ukStructures": { "url": "https://www.gov.uk/business-legal-structures", "label": { "en": "GOV.UK: Choose a legal structure for a new business" } },
+    "croFees": { "url": "https://web.archive.org/web/20261115060852/https://cro.ie/publications/fees/company/", "label": { "en": "Companies Registration Office (Ireland): company fees, archived copy of 15 November 2026 (Internet Archive; cro.ie refuses automated reading)" }, "retrieved": "2026-11-25" },
+    "ieBusinessName": { "url": "https://www.gov.ie/en/service/b90c1-registering-a-business-name", "label": { "en": "gov.ie: Registering a business name" }, "published": "2023-11-29" },
+    "ieRevenue": { "url": "https://www.revenue.ie/en/starting-a-business/registering-for-tax/index.aspx", "label": { "en": "Revenue (Ireland): Registering for tax" } },
+    "isedFees": { "url": "https://ised-isde.canada.ca/cc/lgcy/hm.html", "label": { "en": "Corporations Canada: Online Filing Centre, services and fees" }, "published": "2026-11-25" },
+    "isedIncorp": { "url": "https://www.ised-isde.canada.ca/site/corporations-canada/en/federal-incorporation", "label": { "en": "Corporations Canada: Federal incorporation" } },
+    "onFees": { "url": "https://www.ontario.ca/page/companies-service-standards-and-fees", "label": { "en": "Ontario: Cost and time required to register, change or search for a business name, corporation or not-for-profit" }, "published": "2026-09-29" },
+    "asicFees": { "url": "https://www.asic.gov.au/for-business-and-companies/forms-and-fees/all-fees/fee-indexation/", "label": { "en": "ASIC: Fee indexation, fees from 1 July 2026" } },
+    "asicSteps": { "url": "https://asic.gov.au/for-business/registering-a-company/steps-to-register-a-company/", "label": { "en": "ASIC: Steps to register a company" } },
+    "asicReview": { "url": "https://www.asic.gov.au/for-business-and-companies/companies/company-annual-review/", "label": { "en": "ASIC: Company annual review" } },
+    "asicDereg": { "url": "https://www.asic.gov.au/for-business-and-companies/companies/company-deregistration-and-winding-up/voluntary-deregistration-of-a-company", "label": { "en": "ASIC: Voluntary deregistration of a company" } },
+    "asicBusinessName": { "url": "https://www.asic.gov.au/for-business-and-companies/business-names/register-a-business-name/how-to-register-a-business-name-with-asic/", "label": { "en": "ASIC: How to register a business name with ASIC" } },
+    "auAbn": { "url": "https://business.gov.au/registrations/register-for-an-australian-business-number-abn", "label": { "en": "business.gov.au: Register for an Australian Business Number (ABN)" } },
+    "auSole": { "url": "https://business.gov.au/planning/business-structures-and-types/business-structures/sole-trader", "label": { "en": "business.gov.au: Sole trader" } },
+    "nzFees": { "url": "https://companies-register.companiesoffice.govt.nz/help-centre/managing-your-online-account/schedule-of-fees/", "label": { "en": "New Zealand Companies Office: Schedule of fees (in force since 1 July 2022)" } },
+    "nzReview": { "url": "https://www.companiesoffice.govt.nz/insights-and-articles/review-of-companies-office-fees-and-levies/", "label": { "en": "New Zealand Companies Office: Review of Companies Office fees and levies" }, "published": "2025-11-04" },
+    "nzRemoval": { "url": "https://companies-register.companiesoffice.govt.nz/help-centre/closing-a-company/applying-to-remove-your-company-from-the-register/", "label": { "en": "New Zealand Companies Office: Applying to remove your company from the register" } },
+    "nzNzbn": { "url": "https://www.nzbn.govt.nz/get-an-nzbn/self-employed-or-sole-trader/", "label": { "en": "NZBN: Applying for an NZBN if you are self-employed" } }
+  }
+}

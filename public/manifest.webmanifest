@@ -1,0 +1,21 @@
+{
+ "name": "Company Setup Cost",
+ "short_name": "Company Setup Cost",
+ "description": "Official cost to register, run and close a company or sole trader business in the UK, Ireland, Canada, Australia and New Zealand, fee by fee, dated. No form.",
+ "start_url": "/en/",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#012169",
+ "icons": [
+  {
+   "src": "/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

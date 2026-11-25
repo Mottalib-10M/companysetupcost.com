@@ -1,0 +1,1 @@
+bafbf2e — site non suivi par git (aucun commit, consigne du brief) ; build testé du 2026-11-25 15:43, captures reports/test-naif-2026-11-25/captures
