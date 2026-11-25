@@ -19,7 +19,7 @@ export const comparison = (h: Helpers) => {
     const co = c[k].company;
     return [h.M.COUNTRY_NAME[k], h.m(co.register.online, k), co.annual.online === 0 ? 'No fee' : h.m(co.annual.online, k), co.close.online === 0 ? 'No fee' : h.m(co.close.online, k), h.m(pl(k, 5).total, k)];
   });
-  return h.table(['Registry', 'Register a company', 'Yearly filing', 'Close (strike off)', 'Total over 5 years'], rows, `Official online fees, each in its own currency, read on ${h.date(h.P.retrieved_at)}`, ['l', 'r', 'r', 'r', 'r']);
+  return h.table(['Registry', 'Register a company', 'Yearly filing', 'Close the company (strike-off)', 'Total over 5 years'], rows, `Official online fees, each in its own currency, read on ${h.date(h.P.retrieved_at)}`, ['l', 'r', 'r', 'r', 'r']);
 };
 
 export const HOME: Home = {
@@ -50,7 +50,6 @@ export const HOME: Home = {
 <p>The table puts the four fees that every company pays side by side: the fee to register, the yearly filing, the fee to close, and the total over five years for a company that is opened, kept and closed. Each figure is the online fee read on the registry's own schedule; each currency stays as it is, because converting it would add an exchange rate the registry never charges.</p>
 ${comparison(h)}
 <p>Two lessons come out of it. First, the fee to register is a small part of the bill once the company lasts: in Australia, five annual reviews cost more than twice the registration. Second, the countries that look cheap on day one are not always cheap over time. Ireland is cheapest to open and cheap to keep; Ontario costs more to open but charges nothing for its annual return.</p>
-<!--mini:sole_vs_co-->
 <h2>What you pay in the United Kingdom</h2>
 <p>Companies House raised its fees on ${h.date(c.uk.feesFrom)}. Registering a private limited company online now costs ${h.m(uk.register.online, 'uk')}, on paper ${h.m(uk.register.paper, 'uk')}, and on the same day through software ${h.m(uk.sameDay, 'uk')}. The confirmation statement, due at least once every 12 months, costs ${h.m(uk.annual.online, 'uk')} online and ${h.m(uk.annual.paper, 'uk')} on paper. Changing the company name costs ${h.m(uk.changeName.online, 'uk')}. Closing a company that has stopped trading costs ${h.m(uk.close.online, 'uk')} online with form DS01, and bringing it back on the register later costs ${h.m(uk.restore, 'uk')}. The ${h.src('chFees', 'Companies House fee schedule')} lists every one. Detail on the ${h.a('register-a-limited-company', 'limited company registration page')} and on ${h.a('companies-house-fees', 'Companies House charges')}.</p>
 <p>The fee that hurts is the one you did not plan: accounts filed late at Companies House cost ${h.m(c.uk.late.bands[0].fee, 'uk')} if they are up to a month late and ${h.m(c.uk.late.bands[3].fee, 'uk')} after six months, doubled when it happens two years running. That penalty is on the company, not the director, and Companies House sends it automatically.</p>
@@ -74,7 +73,6 @@ ${comparison(h)}
 <li><strong>Register for tax.</strong> A separate step at the tax office, free, and not covered by the registry fee.</li>
 </ol>
 <p>Then the yearly cycle starts: a confirmation statement, annual return or annual review every year, and accounts where they must be filed. Miss it and the late fees start; miss it long enough and the registry strikes the company off on its own.</p>
-<!--mini:late-->
 <h2>Closing a company costs little, if you do it in order</h2>
 <p>A company that has stopped trading, owes nothing and owns nothing can ask to be struck off. The fee is small: ${h.m(uk.close.online, 'uk')} in the United Kingdom, ${h.m(ie.close.online, 'ie')} in Ireland, ${h.m(au.close.online, 'au')} in Australia, ${h.m(on.close.online, 'caon')} in Ontario, nothing federally in Canada or in New Zealand. Everything the company still owns when it disappears passes to the state: in the United Kingdom, to the Crown. Bringing it back costs far more than closing: ${h.m(uk.restore, 'uk')} in the United Kingdom, ${h.m(ie.restore, 'ie')} in Ireland. The ${h.a('close-a-business', 'closing page')} gives the order to follow, and ${h.a('strike-off-a-company', 'striking off a UK company')} the detail for form DS01.</p>
 <h2>What a formation agent adds, and what it does not</h2>

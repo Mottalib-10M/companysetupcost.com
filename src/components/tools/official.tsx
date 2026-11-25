@@ -1,7 +1,7 @@
 /** Direct link to the official service where the reader does the step himself (naive testers 2026-11-25: « where do I file? »). */
 import type { Country } from '../../lib/engine/index';
 type L = [string, string];
-const CRO: L = ['CORE, the online service of the Irish CRO', 'https://core.cro.ie/'];
+const CRO: L = ['the CRO website (CORE)', 'https://core.cro.ie/'];
 const OBR: L = ['the Ontario Business Registry', 'https://www.ontario.ca/page/ontario-business-registry'];
 const NZ: L = ['the New Zealand Companies Office', 'https://companies-register.companiesoffice.govt.nz/'];
 export const REGISTER: Record<Country, L> = {

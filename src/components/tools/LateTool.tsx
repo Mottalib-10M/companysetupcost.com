@@ -21,7 +21,7 @@ const WHAT: Record<string, string> = {
 interface Props { id: string; lang: 'en'; methodHref?: string; country?: Country; days?: number }
 
 export default function LateTool({ id, methodHref, country, days: d0 = 45 }: Props) {
-  const [cc, setC] = useCountry(country, LATE);
+  const [cc, setC] = useCountry(country, LATE, () => touch('c'));
   const c: Country = cc || 'uk'; // shortcut: computed for the UK while no country is chosen, never shown
   const [days, setDays] = useState(d0);
   const [repeat, setRepeat] = useState(false);

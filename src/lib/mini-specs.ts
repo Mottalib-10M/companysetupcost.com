@@ -4,7 +4,7 @@ import { plan, latePenalty, closing, businessNameCost, money, COUNTRIES, COUNTRY
 
 /** « Choose your country » (-1) first: no country is assumed; MiniSim then follows the page or the reader's choice. */
 const COUNTRY_OPTS = (list: Country[] = COUNTRIES) => [{ value: '-1', label: 'Choose your country' }, ...list.map((c, i) => ({ value: String(i), label: COUNTRY_NAME[c] }))];
-const NONE = { head: ['Choose your country to see the figure', '…'] as [string, string], rows: [] as Array<[string, string]> };
+const NONE = { head: ['No country chosen yet', 'Choose a country'] as [string, string], rows: [] as Array<[string, string]> };
 const pick = (list: Country[], v: number) => list[Math.max(0, Math.min(list.length - 1, Math.round(v)))];
 const yrs = (n: number) => `${n} ${n === 1 ? 'year' : 'years'}`;
 const YEARS = (def: number) => ({ id: 'y', label: 'How long you keep it', def, unit: 'years', max: 50 });
@@ -24,16 +24,18 @@ const company = (c: Country): (() => MiniSpec) => () => ({
 
 /** Late filing penalty, default country by page; compared with the fee for filing on time. */
 const LATE_L: Country[] = ['uk', 'ie', 'au'];
-const ON_TIME: Record<string, string> = { uk: 'Filing the annual accounts on time', ie: 'Filing the annual return on time', au: 'Paying the annual review fee on time' };
+const ON_TIME: Record<string, string> = { uk: 'Annual accounts filed on time (the yearly confirmation statement fee is separate)', ie: 'Filing the annual return on time', au: 'Paying the annual review fee on time' };
 const lateFor = (def: number) => (): MiniSpec => ({
-  title: 'Penalty for filing late', cta: 'Late penalties in detail',
-  inputs: [{ id: 'c', label: 'Country', def, options: COUNTRY_OPTS(LATE_L) }, { id: 'd', label: 'Days late', def: 45, unit: 'days', max: 3650 }],
-  exemple: (v) => v.c < 0 ? 'No country chosen yet' : `Example for a filing ${Math.round(v.d)} days late in ${IN_NAME[pick(LATE_L, v.c)]}`,
+  title: 'If you file late: the penalty', cta: 'Late penalties in detail',
+  inputs: [{ id: 'c', label: 'Country', def, options: COUNTRY_OPTS(LATE_L) }, { id: 'd', label: 'Days late', def: 0, unit: 'days', max: 3650 }],
+  exemple: (v) => v.c < 0 ? 'No country chosen yet' : (Math.round(v.d) === 0 ? `Example for a filing made on time in ${IN_NAME[pick(LATE_L, v.c)]}` : `Example for a filing ${Math.round(v.d)} days late in ${IN_NAME[pick(LATE_L, v.c)]}`),
   run: (v) => {
     if (v.c < 0) return NONE;
     const c = pick(LATE_L, v.c); const d = Math.max(0, Math.round(v.d || 0)); const r = latePenalty(c, d);
     const onTime = c === 'uk' ? 'Free' : money(plan({ country: c, structure: 'company', years: 1, method: 'online' }).yearlyTotal, c);
-    return { head: [c === 'uk' ? 'Penalty for late annual accounts' : c === 'ie' ? 'Late fee on the annual return' : 'Late fee on the annual review', money(r.amount, c, 0)], rows: [[ON_TIME[c], onTime]] };
+    const band = (x: number) => money(latePenalty(c, x).amount, c, 0);
+    const steps: Array<[string, string]> = c === 'uk' ? [['Up to 1 month late', band(1)], ['More than 6 months late', band(300)]] : c === 'ie' ? [['1 day late', band(1)], ['Ceiling per return', band(10000)]] : [['Within 1 month of the due date', band(1)], ['More than 1 month late', band(60)]];
+    return { head: [d === 0 ? 'On time: no penalty' : c === 'uk' ? 'Penalty for late annual accounts' : c === 'ie' ? 'Late fee on the annual return' : 'Late fee on the annual review', money(r.amount, c, 0)], rows: [[ON_TIME[c], onTime], ...steps] };
   },
 });
 
@@ -49,7 +51,7 @@ const SPECS: Record<string, () => MiniSpec> = {
       const c = pick(COUNTRIES, v.c); const n = Math.max(1, Math.round(v.y || 1));
       const co = plan({ country: c, structure: 'company', years: n, method: 'online', close: true });
       const sn = plan({ country: c, structure: 'soleName', years: n, method: 'online' });
-      return { head: ['A company costs more by', money(co.total - sn.total, c, 0)], rows: [['Limited company, opened and closed', money(co.total, c)], ['Sole trader with a business name', money(sn.total, sn.lines.length ? (c === 'cafed' ? 'caon' : c) : c)], ['Sole trader in your own name', money(0, c)]], alert: 'Registry fees only: a company usually also pays an accountant and is taxed differently.' };
+      return { head: ['A company costs more than trading in your own name by', money(co.total, c, 0)], rows: [['Limited company, opened and closed', money(co.total, c)], ['Sole trader with a business name', money(sn.total, sn.lines.length ? (c === 'cafed' ? 'caon' : c) : c)], ['Sole trader in your own name', money(0, c)]], alert: 'Registry fees only: a company usually also pays an accountant and is taxed differently.' };
     },
   }),
   /** Business name over N years: Australia, Ireland, Ontario. */

@@ -33,7 +33,7 @@ const STEPS: Record<Country, string[]> = {
 interface Props { id: string; lang: 'en'; methodHref?: string; country?: Country }
 
 export default function CloseTool({ id, methodHref, country }: Props) {
-  const [cc, setC] = useCountry(country, COUNTRIES);
+  const [cc, setC] = useCountry(country, COUNTRIES, () => touch('c'));
   const c: Country = cc || 'uk'; // shortcut: computed for the UK while no country is chosen, never shown
   const [method, setMethod] = useState<Method>('online');
   const [back, setBack] = useState(false);
@@ -70,14 +70,14 @@ export default function CloseTool({ id, methodHref, country }: Props) {
       <Rows rows={[
         ['Application', FORM[c]],
         ['Fee to close', r.close === 0 ? 'No fee' : f(r.close)],
-        ['Fee to reopen it later (restoration)', r.restore != null ? f(r.restore) : 'No fixed fee published'],
+        ...(back ? [['Fee to reopen it later (restoration)', r.restore != null ? f(r.restore) : 'Set case by case'] as [string, string]] : []),
         ...(back && r.restore != null ? [['Close, then reopen', f(total), true] as [string, string, boolean]] : []),
       ]} />
       {back && r.restore == null && <Note>This registry publishes no flat fee to reopen a company: it has its own procedure.</Note>}
       <p className="mt-4 text-sm font-semibold text-navy-900">What to do, in order, in {IN_NAME[c]}</p>
       <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm text-navy-900">{STEPS[c].map((t) => <li key={t}>{t.replace('{fee}', r.close === 0 ? 'no fee' : f(r.close))}</li>)}</ol>
       <Officiel link={CLOSE[c]} verb="Apply directly with" />
-      <Note>Only for a company that owes nothing. If it still owes money it cannot pay, it must go through a liquidator (a professional appointed to wind it up), at a far higher cost. {methodHref && <a href={methodHref} className="underline">How we count</a>}</Note>
+      <Note>{r.close === 0 ? 'No registry fee' : `${f(r.close)} is the registry fee only`}: an accountant for the final accounts and tax returns is extra. Only for a company that owes nothing. If it still owes money it cannot pay, it must go through a liquidator (a professional appointed to wind it up), at a far higher cost. {methodHref && <a href={methodHref} className="underline">How we count</a>}</Note>
     </>
   );
   return <Shell id={id} form={form} result={result} />;

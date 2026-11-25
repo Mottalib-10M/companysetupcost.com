@@ -12,15 +12,16 @@ import { readParams } from '../../lib/url-state';
 const KEY = 'csc-country';
 
 /** First render = page country or empty (same HTML as the build); then the shared link, then the remembered choice. */
-export function useCountry(page: Country | undefined, list: Country[]): [Country | '', (c: Country | '') => void] {
+/** `onReader`: the country came from the reader (shared link or remembered choice), so the result is his, not an example. */
+export function useCountry(page: Country | undefined, list: Country[], onReader?: () => void): [Country | '', (c: Country | '') => void] {
   const [c, setC] = useState<Country | ''>(page ?? '');
   useEffect(() => {
     const u = readParams(window.location.search).get('c') as Country | null;
-    if (u && list.includes(u)) { setC(u); return; }
+    if (u && list.includes(u)) { setC(u); onReader?.(); return; }
     if (page) return;
     let saved: string | null = null;
     try { saved = localStorage.getItem(KEY); } catch { /* storage blocked */ }
-    if (saved && list.includes(saved as Country)) setC(saved as Country);
+    if (saved && list.includes(saved as Country)) { setC(saved as Country); onReader?.(); }
   }, []);
   const choose = (v: Country | '') => {
     setC(v);
@@ -43,6 +44,7 @@ export function PickList({ title, rows, onPick }: { title: string; rows: Array<[
   return (
     <div>
       <p className="text-base font-semibold text-navy-900">{title}</p>
+      <p className="mt-1 text-xs text-navy-700">Tap your country. Each total is in its own currency, not converted.</p>
       <ul className="mt-2 divide-y divide-accent-200">
         {rows.map(([c, v]) => (
           <li key={c}><button type="button" onClick={() => onPick(c)} className="flex min-h-11 w-full items-center justify-between gap-3 py-2 text-left text-sm text-navy-900 hover:underline">

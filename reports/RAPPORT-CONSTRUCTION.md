@@ -7,3 +7,5 @@
   commenté), liste des 6 pays chiffrée tant que le pays n'est pas choisi, liens directs vers le service officiel
   (src/components/tools/official.tsx), intro d'accueil courte, menu court (3 pages hors menu, src/i18n/nav.ts).
 - Suite : captures → 3 testeurs → `python3 ~/Documents/GitHub/_trame/check-test-naif.py <site> --moyenne-min=7`.
+- Tour 02 (1f780ce) : 7/7/6, 7/6/5, 6/6/5 → 6,7 / 6,3 / 5,3. Corrections dans 253acca (voir tour02/synthese.md).
+- Tour 03 : captures de 253acca en cours (dossier reports/test-naif-2026-11-25-tour03), dont 07 avec ?c=au et fermeture avec ?c=ie.

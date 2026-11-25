@@ -41,7 +41,7 @@ const NOTE: Record<string, string> = {
 };
 
 export default function CostTool({ id, methodHref, country, structure = 'company', years: y0 = 5, close: x0 = true }: Props) {
-  const [cc, setC] = useCountry(country, COUNTRIES);
+  const [cc, setC] = useCountry(country, COUNTRIES, () => touch('c'));
   const c: Country = cc || 'uk'; // shortcut: figures computed for the UK while no country is chosen, never shown
   const [s, setS] = useState<Structure>(structure);
   const [years, setYears] = useState(y0);
@@ -80,7 +80,7 @@ export default function CostTool({ id, methodHref, country, structure = 'company
       <div className="grid gap-4 sm:grid-cols-2">
         <NumberField id={`${id}-y`} label="How many years" value={years} onChange={(v) => { setYears(v); touch('y'); }} unit="years" min={1} max={50} help={company ? 'You pay the yearly fee once a year.' : 'Renewed in set periods.'} />
         {company
-          ? <Toggle id={`${id}-x`} label="Include the fee to close it at the end?" options={[{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }]} value={close ? 'yes' : 'no'} onChange={(v) => { setClose(v === 'yes'); touch('x'); }} />
+          ? <Toggle id={`${id}-x`} label={`Include the ${f(C(c).company.close.online)} fee to close it one day?`} options={[{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }]} value={close ? 'yes' : 'no'} onChange={(v) => { setClose(v === 'yes'); touch('x'); }} />
           : <div />}
       </div>
       {company && (
@@ -98,7 +98,7 @@ export default function CostTool({ id, methodHref, country, structure = 'company
   );
 
   const result = !cc ? (
-    <PickList title={`Choose your country. Official fees for a ${STRUCTURE_LABEL[s].toLowerCase()} kept ${yearsTxt}${company && close ? ', then closed' : ''}:`} onPick={(v) => { setC(v); touch('c'); }}
+    <PickList title={`Choose your country. Official fees for a ${STRUCTURE_LABEL[s].toLowerCase()} over ${yearsTxt}${company && close ? ', closing fee included' : ''}:`} onPick={(v) => { setC(v); touch('c'); }}
       rows={COUNTRIES.map((o) => [o, f(plan({ country: o, structure: s, years: n, method: 'online', reserveName: false, close: company && close }).total, o)] as [Country, string])} />
   ) : (
     <>
@@ -109,13 +109,15 @@ export default function CostTool({ id, methodHref, country, structure = 'company
       {p.notes.map((k) => <Note key={k}>{NOTE[k]}</Note>)}
       <p className="mt-4 text-sm font-semibold text-navy-900">Same {yearsTxt}, each business type:</p>
       <Rows rows={(['company', 'soleName', 'sole'] as Structure[]).map((o) => [o === 'company' ? `${c === 'au' ? 'Pty Ltd company' : 'Limited company'}${close ? ', closed at the end' : ''}` : STRUCTURE_LABEL[o], f(plan({ country: c, structure: o, years: n, method: 'online', reserveName: false, close }).total, o === 'soleName' && c === 'cafed' ? 'caon' : c), o === s] as [string, string, boolean])} />
+      {c !== 'uk' && c !== 'nz' && <Note>A business name is paid for set periods; the cheapest mix for {yearsTxt} is counted.</Note>}
       <details className="mt-3 text-sm text-navy-800">
-        <summary className="cursor-pointer font-semibold text-accent-700 underline">Same choice in the other countries ▾</summary>
+        <summary className="cursor-pointer font-semibold text-accent-700 underline">Compare with the other countries ▾</summary>
         <Rows rows={others} />
         <Note>Online fees, each in its own currency, not converted.</Note>
       </details>
       <Officiel link={(company ? REGISTER : SOLE)[c]} verb="Register directly with" />
-      <p className="mt-3 text-sm font-semibold text-navy-900">Registry fees only. A company usually also pays an accountant and is taxed differently from a sole trader.</p>
+      <p className="mt-3 text-sm font-semibold text-navy-900">Registry fees only. Not counted: an accountant, often a company's biggest yearly cost (ask for a quote before you decide), and tax, which differs from a sole trader's.</p>
+      {company && <p className="mt-2 text-sm"><a href={`/en/close-a-business/?c=${c}`} className="font-semibold text-accent-700 underline">Closing a company in {IN_NAME[c]}? Fee and steps →</a></p>}
       <Note>{methodHref && <a href={methodHref} className="underline">How we count</a>}</Note>
     </>
   );
