@@ -19,7 +19,7 @@ export const comparison = (h: Helpers) => {
     const co = c[k].company;
     return [h.M.COUNTRY_NAME[k], h.m(co.register.online, k), co.annual.online === 0 ? 'No fee' : h.m(co.annual.online, k), co.close.online === 0 ? 'No fee' : h.m(co.close.online, k), h.m(pl(k, 5).total, k)];
   });
-  return h.table(['Registry', 'Register a company', 'Yearly filing', 'Close the company (strike-off)', 'Total over 5 years'], rows, `Official online fees, each in its own currency, read on ${h.date(h.P.retrieved_at)}`, ['l', 'r', 'r', 'r', 'r']);
+  return h.table(['Registry', 'Register a company', 'Yearly filing', 'Close the company', 'Total over 5 years'], rows, `Official online fees, each in its own currency, read on ${h.date(h.P.retrieved_at)}`, ['l', 'r', 'r', 'r', 'r']);
 };
 
 export const HOME: Home = {

@@ -14,7 +14,7 @@ import { readParams, updateURL } from '../../lib/url-state';
 /** What each registry says about the wait, in its own words (sources on the page). */
 const WAIT: Record<Country, string> = {
   uk: 'Struck off once the 2 months in the Gazette notice have passed, if nobody objects',
-  ie: 'The CRO strikes it off after form H15 and its notice period',
+  ie: 'Struck off 90 days after the CRO publishes its notice, if nobody objects',
   cafed: 'A certificate of dissolution ends the corporation',
   caon: 'Ontario issues a certificate of dissolution once the articles are accepted',
   au: 'Deregistered 2 months after ASIC publishes its notice',
@@ -24,7 +24,7 @@ const FORM: Record<Country, string> = { uk: 'Form DS01', ie: 'Form H15', cafed: 
 /** What to do, in order, in the chosen country (naive tester 2026-11-25: « I have the fee, but where and how in Ireland? »). `{fee}` = registry fee. */
 const STEPS: Record<Country, string[]> = {
   uk: ['Stop trading and pay any debts: the company must not have traded or changed its name in the last 3 months.', 'Apply with form DS01 (online: {fee}).', 'Within 7 days, send a copy to the directors, shareholders, staff and anyone the company owes.', 'Companies House publishes a notice in the Gazette and strikes the company off 2 months later if nobody objects.'],
-  ie: ['Make sure every annual return has been filed.', 'Ask Revenue for a letter saying it does not object to the strike-off.', 'Pass a special resolution (a written decision of the shareholders) and file form H15 on CORE, paying {fee}.', 'The CRO publishes a notice, then strikes the company off if nobody objects.'],
+  ie: ['Make sure every annual return has been filed.', 'Ask Revenue for a letter saying it does not object to the strike-off.', 'Pass a special resolution (a written decision of the shareholders) and place a notice in a daily newspaper.', 'Within 3 months of the resolution and 30 days of the newspaper notice, file form H15 (the closing form) on CORE, the CRO website, paying {fee}.', 'The CRO publishes its notice; the company is struck off 90 days later if nobody objects.'],
   cafed: ['Pay the debts and share out anything left between the shareholders.', 'The shareholders approve the closure by special resolution.', 'File articles of dissolution (form 17) with Corporations Canada: {fee}.'],
   caon: ['Pay the debts and share out anything left between the shareholders.', 'The shareholders approve the closure by special resolution.', 'File articles of dissolution on the Ontario Business Registry, paying {fee}.'],
   au: ['Check that all members agree, the company has stopped trading and owes nothing.', 'Lodge form 6010 with ASIC, paying {fee}.', 'ASIC publishes a notice and deregisters the company 2 months later.'],
