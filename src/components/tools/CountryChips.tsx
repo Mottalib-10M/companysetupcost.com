@@ -6,10 +6,12 @@
  */
 import { useEffect, useState } from 'react';
 import SelectField from '../ui/SelectField';
-import { COUNTRY_NAME, type Country } from '../../lib/engine/index';
+import { COUNTRIES, COUNTRY_NAME, type Country } from '../../lib/engine/index';
 import { readParams } from '../../lib/url-state';
 
-const KEY = 'csc-country';
+// Same key and value as the mini-calculators (`remember: 'csc-pays'` in lib/mini-specs.ts): COUNTRIES index + 1.
+const KEY = 'csc-pays';
+const no = (c: Country) => String(COUNTRIES.indexOf(c) + 1);
 
 /** First render = page country or empty (same HTML as the build); then the shared link, then the remembered choice. */
 /** `onReader`: the country came from the reader (shared link or remembered choice), so the result is his, not an example. */
@@ -21,12 +23,13 @@ export function useCountry(page: Country | undefined, list: Country[], onReader?
     if (page) return;
     let saved: string | null = null;
     try { saved = localStorage.getItem(KEY); } catch { /* storage blocked */ }
-    if (saved && list.includes(saved as Country)) { setC(saved as Country); onReader?.(); }
+    const s = saved ? COUNTRIES[Number(saved) - 1] : undefined;
+    if (s && list.includes(s)) { setC(s); onReader?.(); }
   }, []);
   const choose = (v: Country | '') => {
     setC(v);
-    try { if (v) localStorage.setItem(KEY, v); } catch { /* storage blocked */ }
-    if (v) window.dispatchEvent(new CustomEvent('csc-country', { detail: v })); // the mini-calculators of the page follow
+    try { if (v) localStorage.setItem(KEY, no(v)); } catch { /* storage blocked */ }
+    if (v) window.dispatchEvent(new CustomEvent('csc-country', { detail: no(v) })); // the mini-calculators of the page follow
   };
   return [c, choose];
 }

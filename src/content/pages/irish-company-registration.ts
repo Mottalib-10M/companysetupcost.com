@@ -31,7 +31,7 @@ ${h.table(['Filing', 'CRO fee'], [['Register a company (form A1, online)', h.m(i
 <ol>
 <li><strong>Check the name</strong> on the CRO register; a name too like an existing one is refused.</li>
 <li><strong>Choose the company type.</strong> Most small businesses use a private company limited by shares (LTD), which can have a single director, as long as a separate company secretary is appointed.</li>
-<li><strong>Appoint directors and a secretary,</strong> with at least one director resident in the European Economic Area or a bond in place.</li>
+<li><strong>Appoint directors and a secretary,</strong> with at least one director resident in the European Economic Area or a bond in place (a guarantee, usually bought from an insurer, that covers fines for breaking company law).</li>
 <li><strong>File form A1 online</strong> with the constitution, and pay ${h.m(ie.register.online, 'ie')}.</li>
 <li><strong>Register with Revenue</strong> for corporation tax and, if needed, VAT and payroll, as set out by ${h.src('ieRevenue', 'Revenue')}. This step is free.</li>
 </ol>

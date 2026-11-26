@@ -55,7 +55,7 @@ export default function LateTool({ id, methodHref, country, days: d0 = 45 }: Pro
       rows={LATE.map((o) => [o, money(latePenalty(o, n).amount, o, 0)] as [Country, string])} />
   ) : (
     <>
-      <MentionExemple lang="en" touched={touched} suppose={`Example for a filing ${n} days late in ${IN_NAME[c]}`} />
+      <MentionExemple lang="en" touched={touched} champs={[{}]} suppose={`Example for a filing ${n} days late in ${IN_NAME[c]}`} />
       <Head label={`Late penalty, ${COUNTRY_NAME[c]}`} value={f(r.amount)} sub={n === 0 ? 'On time: no penalty' : WHAT[c]} />
       {c === 'uk' && repeat && n > 0 && <p className="mt-2 text-sm font-semibold text-navy-900">Doubled: accounts late two years in a row.</p>}
       <Rows rows={steps} />

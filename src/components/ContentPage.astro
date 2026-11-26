@@ -6,7 +6,10 @@
  */
 import PageLayout from '../layouts/PageLayout.astro';
 import MiniSim from './calc/MiniSim';
+import { paysNo } from '../lib/mini-specs';
+import type { Country } from '../lib/engine/index';
 import Clamp from './Clamp.astro';
+import Fold from './Fold.astro';
 import Outil from './tools/Outil.astro';
 import { route, ROUTES, type Locale } from '../i18n/routes';
 import { label } from '../i18n/nav';
@@ -24,7 +27,6 @@ const ui = t(lang);
 const path = route(page.id, lang);
 const H = helpers(lang);
 const resume = x.resume(H);
-const parts = x.body(H).split(/<!--mini:([A-Za-z0-9_]+)-->/);
 const faqs = x.faqs(H);
 const jsonLd = [articleSchema({ title: x.h1, description: x.description, path, lang }), webPageSchema({ name: x.h1, description: x.description, path, lang }), breadcrumbSchema([{ name: ui.breadcrumbHome, path: route('home', lang) }, { name: x.nav, path }])];
 if (page.tool) jsonLd.push(webApplicationSchema({ name: x.h1, description: x.description, path, lang }));
@@ -33,6 +35,8 @@ const related = page.related.filter((id) => ROUTES.some((r) => r.id === id)).map
 const sources = page.sources.map((k) => ({ name: P.sources[k].label[lang], url: P.sources[k].url }));
 const methodHref = route('method', lang);
 const cible = page.miniHref ?? 'home';
+const pc = page.outil?.country as Country | undefined;
+const paysPage = pc ? { locked: ['c'], defaults: { c: paysNo(pc) } } : {};
 const miniHref = ROUTES.some((r) => r.id === cible) && cible !== page.id ? route(cible, lang) : undefined;
 ---
 <PageLayout title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={faqs} related={related} sources={sources} breadcrumbs={[{ label: x.nav }]} hero={{ h1: x.h1, intro: typeof x.intro === 'function' ? x.intro(H) : x.intro }}>
@@ -43,10 +47,8 @@ const miniHref = ROUTES.some((r) => r.id === cible) && cible !== page.id ? route
       </div>
     )}
     <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} sentences={1} class="mb-3 mt-6" />
-    {page.mini && <MiniSim client:load spacing="mb-4 mt-3" kind={page.mini} lang={lang} href={miniHref} pays={page.outil?.country as string | undefined} />}
+    {page.mini && <MiniSim client:load kind={page.mini} lang={lang} href={miniHref} {...paysPage} />}
     <p class="mb-8 text-sm text-navy-700">Site published by <a href={route('about', lang)} class="underline hover:text-navy-900">{AUTHOR_NAME}</a> (the company that runs this site), independent of every registry and formation agent · <a href={route('editorial', lang)} class="underline hover:text-navy-900">{ui.editorialPolicy}</a> · <a href={methodHref} class="underline hover:text-navy-900">{label('method', lang)}</a></p>
-    <div class="prose prose-slate max-w-none">
-      {parts.map((p, i) => i % 2 === 0 ? <Fragment set:html={p} /> : <div class="mini-bloc"><MiniSim client:load kind={p} lang={lang} href={miniHref} pays={page.outil?.country as string | undefined} /></div>)}
-    </div>
+    <Fold html={x.body(H)} />
   </article>
 </PageLayout>

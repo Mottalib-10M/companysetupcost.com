@@ -3,7 +3,7 @@
 import PageLayout from '../layouts/PageLayout.astro';
 import CostTool from './tools/CostTool';
 import Clamp from './Clamp.astro';
-import MiniSim from './calc/MiniSim';
+import Fold from './Fold.astro';
 import { HOME } from '../content/home';
 import { route, type Locale } from '../i18n/routes';
 import { navCategories } from '../i18n/nav';
@@ -18,7 +18,6 @@ const x = HOME;
 const H = helpers(lang);
 const path = route('home', lang);
 const resume = x.resume(H);
-const parts = x.body(H).split(/<!--mini:([A-Za-z0-9_]+)-->/);
 const faqs = x.faqs(H);
 const keys: SourceKey[] = ['chFees', 'chLate', 'chRegister', 'croFees', 'ieBusinessName', 'isedFees', 'onFees', 'asicFees', 'asicReview', 'nzFees', 'nzReview'];
 const sources = keys.map((k) => ({ name: P.sources[k].label.en, url: P.sources[k].url }));
@@ -28,11 +27,9 @@ const cats = navCategories(lang, false);
 <PageLayout title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={faqs} sources={sources} hero={{ h1: x.h1, intro: x.intro as string, small: 'Independent site: not a registry, not a formation agent, no contact details asked.', links: [{ href: route('sole-trader-vs-limited-company', lang), label: 'Sole trader or company?' }, { href: route('close-a-business', lang), label: 'Closing a company?' }] }}>
   <div data-outil class="mb-4"><CostTool client:load lang={lang} id="accueil" methodHref={route('method', lang)} /></div>
   <Clamp text={resume} lang={lang} id="clamp-home" sentences={1} class="mt-6" />
-  <p class="mt-3 text-sm text-navy-800">Site published by <a href={route('about', lang)} class="underline">{AUTHOR_NAME}</a> (the company that runs this site), independent of every registry and formation agent.</p>
+  <div class="mt-6"><Fold html={x.body(H)} /></div>
   <nav class="mt-6 grid gap-4 rounded-xl bg-accent-50 p-4 sm:grid-cols-3" aria-label="Pages by topic">
     {cats.map((c) => <div><p class="mb-1 border-b-2 border-flag-500 pb-1 text-sm font-bold text-navy-900 w-fit">{c.label}</p><ul class="space-y-1 text-sm">{c.links.map((l) => <li><a href={l.href} class="text-accent-700 underline">{l.label}</a></li>)}</ul></div>)}
   </nav>
-  <div class="prose prose-slate mt-6 max-w-none">
-    {parts.map((p, i) => i % 2 === 0 ? <Fragment set:html={p} /> : <div class="mini-bloc not-prose"><MiniSim client:load kind={p} lang={lang} /></div>)}
-  </div>
+  <p class="mt-3 text-sm text-navy-800">Site published by <a href={route('about', lang)} class="underline">{AUTHOR_NAME}</a> (the company that runs this site), independent of every registry and formation agent.</p>
 </PageLayout>

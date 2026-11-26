@@ -2,10 +2,11 @@
 import type { MiniSpec } from './mini-types';
 import { plan, latePenalty, closing, businessNameCost, money, COUNTRIES, COUNTRY_NAME, IN_NAME, type Country } from './engine/index';
 
-/** « Choose your country » (-1) first: no country is assumed; MiniSim then follows the page or the reader's choice. */
-const COUNTRY_OPTS = (list: Country[] = COUNTRIES) => [{ value: '-1', label: 'Choose your country' }, ...list.map((c, i) => ({ value: String(i), label: COUNTRY_NAME[c] }))];
-const NONE = { head: ['No country chosen yet', 'Choose a country'] as [string, string], rows: [] as Array<[string, string]> };
-const pick = (list: Country[], v: number) => list[Math.max(0, Math.min(list.length - 1, Math.round(v)))];
+/** Country field (trame 2026-11-25): empty by default (« Choose your country », value 0), one number per country for the
+ *  whole site (COUNTRIES index + 1, see paysNo), remembered from page to page under the key the main calculators share. */
+export const paysNo = (c: Country) => COUNTRIES.indexOf(c) + 1;
+const COUNTRY = (list: Country[] = COUNTRIES, rapides: Country[] = list.slice(0, 3)) => ({ id: 'c', label: 'Country', def: 0, choisir: 'Choose your country', options: list.map((c) => ({ value: String(paysNo(c)), label: COUNTRY_NAME[c] })), rapides: rapides.map((c) => String(paysNo(c))), remember: 'csc-pays' });
+const pick = (_list: Country[], v: number) => COUNTRIES[Math.round(v) - 1];
 const yrs = (n: number) => `${n} ${n === 1 ? 'year' : 'years'}`;
 const YEARS = (def: number) => ({ id: 'y', label: 'How long you keep it', def, unit: 'years', max: 50 });
 const YESNO = [{ value: '0', label: 'No' }, { value: '1', label: 'Yes' }];
@@ -25,12 +26,11 @@ const company = (c: Country): (() => MiniSpec) => () => ({
 /** Late filing penalty, default country by page; compared with the fee for filing on time. */
 const LATE_L: Country[] = ['uk', 'ie', 'au'];
 const ON_TIME: Record<string, string> = { uk: 'Annual accounts filed on time (the yearly confirmation statement fee is separate)', ie: 'Annual return fee, paid every year anyway', au: 'Annual review fee, paid every year anyway' };
-const lateFor = (def: number) => (): MiniSpec => ({
+const lateFor = (): MiniSpec => ({
   title: 'If you file late: the penalty', cta: 'Late penalties in detail',
-  inputs: [{ id: 'c', label: 'Country', def, options: COUNTRY_OPTS(LATE_L) }, { id: 'd', label: 'Days late', def: 0, unit: 'days', max: 3650 }],
-  exemple: (v) => v.c < 0 ? 'No country chosen yet' : (Math.round(v.d) === 0 ? `Example for a filing made on time in ${IN_NAME[pick(LATE_L, v.c)]}` : `Example for a filing ${Math.round(v.d)} days late in ${IN_NAME[pick(LATE_L, v.c)]}`),
+  inputs: [COUNTRY(LATE_L), { id: 'd', label: 'Days late', def: 0, unit: 'days', max: 3650 }],
+  exemple: (v) => (Math.round(v.d) === 0 ? `Example for a filing made on time in ${IN_NAME[pick(LATE_L, v.c)]}` : `Example for a filing ${Math.round(v.d)} days late in ${IN_NAME[pick(LATE_L, v.c)]}`),
   run: (v) => {
-    if (v.c < 0) return NONE;
     const c = pick(LATE_L, v.c); const d = Math.max(0, Math.round(v.d || 0)); const r = latePenalty(c, d);
     const onTime = c === 'uk' ? 'Free' : money(plan({ country: c, structure: 'company', years: 1, method: 'online' }).yearlyTotal, c);
     const band = (x: number) => money(latePenalty(c, x).amount, c, 0);
@@ -44,10 +44,9 @@ const SPECS: Record<string, () => MiniSpec> = {
   /** Sole trader against a company, same country, same years. */
   sole_vs_co: () => ({
     title: 'Sole trader or company: the registry bill', cta: 'Compare every country',
-    inputs: [{ id: 'c', label: 'Country', def: -1, options: COUNTRY_OPTS() }, YEARS(5)],
-    exemple: (v) => v.c < 0 ? 'No country chosen yet' : `Example for ${IN_NAME[pick(COUNTRIES, v.c)]} over ${yrs(Math.round(v.y))}`,
+    inputs: [COUNTRY(), YEARS(5)],
+    exemple: (v) => `Example for ${IN_NAME[pick(COUNTRIES, v.c)]} over ${yrs(Math.round(v.y))}`,
     run: (v) => {
-      if (v.c < 0) return NONE;
       const c = pick(COUNTRIES, v.c); const n = Math.max(1, Math.round(v.y || 1));
       const co = plan({ country: c, structure: 'company', years: n, method: 'online', close: true });
       const sn = plan({ country: c, structure: 'soleName', years: n, method: 'online' });
@@ -59,23 +58,21 @@ const SPECS: Record<string, () => MiniSpec> = {
     const L: Country[] = ['au', 'ie', 'caon'];
     return {
       title: 'A business name over the years', cta: 'All the business name rules',
-      inputs: [{ id: 'c', label: 'Country', def: -1, options: COUNTRY_OPTS(L) }, YEARS(5)],
-      exemple: (v) => v.c < 0 ? 'No country chosen yet' : `Example for ${IN_NAME[pick(L, v.c)]} over ${yrs(Math.round(v.y))}`,
+      inputs: [COUNTRY(L), YEARS(5)],
+      exemple: (v) => `Example for ${IN_NAME[pick(L, v.c)]} over ${yrs(Math.round(v.y))}`,
       run: (v) => {
-        if (v.c < 0) return NONE;
         const c = pick(L, v.c); const n = Math.max(1, Math.round(v.y || 1)); const b = businessNameCost(c, n);
         return { head: [`Business name for ${yrs(n)}`, money(b.amount, c, 0)], rows: [['Cost per year', money(b.amount / n, c)]] };
       },
     };
   },
-  late: lateFor(-1), late_ie: lateFor(1), late_au: lateFor(2),
+  late: lateFor, late_ie: lateFor, late_au: lateFor,
   /** Closing a company. */
   close: () => ({
     title: 'Closing a company: fee and safety net', cta: 'How to close, country by country',
-    inputs: [{ id: 'c', label: 'Country', def: -1, options: COUNTRY_OPTS() }],
-    exemple: (v) => v.c < 0 ? 'No country chosen yet' : `Example for a company that owes nothing, in ${IN_NAME[pick(COUNTRIES, v.c)]}`,
+    inputs: [COUNTRY()],
+    exemple: (v) => `Example for a company that owes nothing, in ${IN_NAME[pick(COUNTRIES, v.c)]}`,
     run: (v) => {
-      if (v.c < 0) return NONE;
       const c = pick(COUNTRIES, v.c); const r = closing(c, 'online');
       return { head: ['Registry fee to close', r.close === 0 ? 'No fee' : money(r.close, c)], rows: [['Fee to restore it later', r.restore != null ? money(r.restore, c) : 'No flat fee published']] };
     },
