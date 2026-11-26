@@ -12,8 +12,8 @@ import { updateURL } from '../../lib/url-state';
 
 /** What each registry says about the wait, in its own words (sources on the page). */
 const WAIT: Record<Country, string> = {
-  uk: 'Struck off once the 2 months in the Gazette notice have passed, if nobody objects',
-  ie: 'Struck off 90 days after the CRO publishes its notice, if nobody objects',
+  uk: 'Closed 2 months after Companies House publishes a notice in the Gazette, if nobody objects',
+  ie: 'Closed 90 days after the Irish registry (the CRO) publishes its notice, if nobody objects',
   cafed: 'A certificate of dissolution ends the corporation',
   caon: 'Ontario issues a certificate of dissolution once the articles are accepted',
   au: 'Deregistered 2 months after ASIC publishes its notice',
@@ -57,12 +57,12 @@ export default function CloseTool({ id, methodHref, country }: Props) {
         ['Form', FORM[c]],
         ['Fee online', fee(r.close)],
         ...(!paper.fellBack && paper.close !== r.close ? [['Fee on paper', fee(paper.close)] as [string, string]] : []),
-        ['If you need to bring it back later', r.restore != null ? f(r.restore) : 'No flat fee published'],
+        ['Not part of closing: fee to reopen it later, if ever needed', r.restore != null ? f(r.restore) : 'No flat fee published'],
       ]} />
       <p className="mt-4 text-sm font-semibold text-navy-900">What to do, in order, in {IN_NAME[c]}</p>
       <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm text-navy-900">{STEPS[c].map((t) => <li key={t}>{t.replace('{fee}', r.close === 0 ? 'no fee' : f(r.close))}</li>)}</ol>
       <Officiel link={CLOSE[c]} verb="Apply directly with" />
-      <Note>{r.close === 0 ? 'No registry fee' : `${f(r.close)} is the registry fee only`}: an accountant for the final accounts and tax returns is extra. Only for a company that owes nothing. If it still owes money it cannot pay, it must go through a liquidator (a professional appointed to wind it up), at a far higher cost. {methodHref && <a href={methodHref} className="underline">How we count</a>}</Note>
+      <Note>{r.close === 0 ? 'No registry fee' : `${f(r.close)} is the registry fee only`}: {c === 'ie' ? 'the newspaper notice and ' : ''}an accountant for the final accounts and tax returns is extra. Only for a company that owes nothing. If it still owes money it cannot pay, it must go through a liquidator (a professional appointed to wind it up), at a far higher cost. {methodHref && <a href={methodHref} className="underline">How we count</a>}</Note>
     </>
   );
   return <Shell id={id} form={form} result={result} />;

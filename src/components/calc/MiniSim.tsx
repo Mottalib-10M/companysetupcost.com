@@ -54,7 +54,7 @@ export const valeurEnMots = (x: string) => x.length > 12 && /\p{L}{3}/u.test(x);
 
 export default function MiniSim({ kind, lang = 'en', href, title, idPrefix = 'm', defaults = {}, saisiParLeLecteur = false, locked = [], exemple }: Props) {
   const spec = getSpec(kind, lang);
-  const { v, touched, set, out, visibles, fixes, avances, attente, retenu, debloquer, oublier, memoire } = useMiniEtat(spec, { defaults, locked, saisiParLeLecteur });
+  const { v, touched, set, out, visibles, fixes, avances, attente, debloquer, oublier, memoire } = useMiniEtat(spec, { defaults, locked, saisiParLeLecteur });
   // companysetupcost.com: the mini follows the country picked in the main calculator of the same page (event of CountryChips).
   useEffect(() => {
     const on = (e: Event) => { const x = Number((e as CustomEvent).detail); if (spec.inputs.some((i) => i.id === 'c' && i.options?.some((o) => o.value === String(x)))) set('c')(x); };
@@ -78,7 +78,7 @@ export default function MiniSim({ kind, lang = 'en', href, title, idPrefix = 'm'
             <p key={i.id} data-fixe className="flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-lg bg-accent-50 px-3 py-2 text-sm text-navy-700">
               <span>{avecValeur(lib.surCettePage, valeurAffichee(i, v[i.id], lang))}</span>
               {<button type="button" data-changer className={bouton} onClick={() => debloquer(i.id)}>{lib.changer}</button>}
-              {retenu[i.id] !== undefined && retenu[i.id] !== v[i.id] && <button type="button" data-retour className={bouton} onClick={() => { set(i.id)(retenu[i.id]); debloquer(i.id); }}>{avecValeur(lib.retourA, valeurAffichee(i, retenu[i.id], lang))}</button>}
+              {/* companysetupcost.com: no « Back to Ireland » on the UK page (testers 2026-11-26: read as a site error). */}
             </p>
           ))}
           {visibles.filter((i) => !i.avance).map(champ)}

@@ -9,7 +9,7 @@ import { Shell, Head, Rows, Note } from '../calc/kit';
 import MentionExemple from '../calc/MentionExemple';
 import CountryChips, { useCountry, PickList } from './CountryChips';
 import { Officiel, LATE as OFFICIAL } from './official';
-import { latePenalty, money, COUNTRY_NAME, IN_NAME, type Country } from '../../lib/engine/index';
+import { C, latePenalty, money, COUNTRY_NAME, IN_NAME, type Country } from '../../lib/engine/index';
 import { readParams, updateURL } from '../../lib/url-state';
 
 const LATE: Country[] = ['uk', 'ie', 'au'];
@@ -36,10 +36,11 @@ export default function LateTool({ id, methodHref, country, days: d0 = 45 }: Pro
   const n = Math.max(0, Math.round(days || 0));
   const r = latePenalty(c, n, c === 'uk' && repeat);
   const f = (x: number, cc: Country = c) => money(x, cc, 0);
+  const ieL: any = (C('ie') as any).late;
   const steps: Array<[string, string]> = c === 'uk'
     ? [['Up to 1 month late', f(latePenalty('uk', 1, repeat).amount)], ['1 to 3 months', f(latePenalty('uk', 60, repeat).amount)], ['3 to 6 months', f(latePenalty('uk', 150, repeat).amount)], ['More than 6 months', f(latePenalty('uk', 300, repeat).amount)]]
     : c === 'ie'
-      ? [['Late filing fee on day 1', f(latePenalty('ie', 1).amount)], ['After 30 days', f(latePenalty('ie', 30).amount)], ['Ceiling per return', f(latePenalty('ie', 10000).amount)]]
+      ? [['Late fee', `${f(ieL.initial)}, plus ${f(ieL.perDay)} for each day late`], ['After 30 days', f(latePenalty('ie', 30).amount)], ['The most it can reach, per return', f(latePenalty('ie', 10000).amount)]]
       : [['Within 1 month of the due date', f(latePenalty('au', 1).amount)], ['More than 1 month', f(latePenalty('au', 60).amount)]];
   const form = (
     <>
@@ -55,8 +56,8 @@ export default function LateTool({ id, methodHref, country, days: d0 = 45 }: Pro
       rows={LATE.map((o) => [o, money(latePenalty(o, n).amount, o, 0)] as [Country, string])} />
   ) : (
     <>
-      <MentionExemple lang="en" touched={touched} champs={[{}]} suppose={`Example for a filing ${n} days late in ${IN_NAME[c]}`} />
-      <Head label={`Late penalty, ${COUNTRY_NAME[c]}`} value={f(r.amount)} sub={n === 0 ? 'On time: no penalty' : WHAT[c]} />
+      <MentionExemple lang="en" touched={touched.d ? touched : {}} champs={[{}]} suppose={`Example for a filing ${n} days late in ${IN_NAME[c]}`} />
+      <Head label={`Late penalty, ${COUNTRY_NAME[c]}`} value={f(r.amount)} sub={n === 0 ? 'On time: no penalty' : c === 'ie' && r.amount < ieL.max ? `${WHAT[c]}: ${f(ieL.initial)} + ${f(ieL.perDay)} × ${n} days` : WHAT[c]} />
       {c === 'uk' && repeat && n > 0 && <p className="mt-2 text-sm font-semibold text-navy-900">Doubled: accounts late two years in a row.</p>}
       <Rows rows={steps} />
       <Officiel link={OFFICIAL[c]} verb="Official rules:" />

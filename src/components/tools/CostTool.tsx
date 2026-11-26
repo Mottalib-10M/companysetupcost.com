@@ -86,7 +86,7 @@ export default function CostTool({ id, methodHref, country, structure = 'company
         <SelectField id={`${id}-s`} label="Business type" value={s} onChange={(v) => { setS(v as Structure); touch('s'); }} options={(Object.keys(STRUCTURE_LABEL) as Structure[]).map((o) => ({ value: o, label: o === 'company' && cc === 'au' ? 'Proprietary company (Pty Ltd)' : STRUCTURE_LABEL[o] }))} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <NumberField id={`${id}-y`} label="How many years" value={years} onChange={(v) => { setYears(v); touch('y'); }} unit="years" min={1} max={50} help={company ? 'You pay the yearly fee once a year.' : 'Renewed in set periods.'} />
+        <NumberField id={`${id}-y`} label="How many years" value={years} onChange={(v) => { setYears(v); touch('y'); }} unit={n === 1 ? 'year' : 'years'} min={1} max={50} help={company ? 'One yearly fee per year.' : s === 'soleName' ? 'Renewals included.' : undefined} />
         {company
           ? <Toggle id={`${id}-x`} label={cc ? `Include the ${f(C(c).company.close.online)} fee to close it one day?` : 'Include the fee to close it one day?'} options={[{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }]} value={close ? 'yes' : 'no'} onChange={(v) => { setClose(v === 'yes'); touch('x'); }} />
           : <div />}
@@ -112,7 +112,8 @@ export default function CostTool({ id, methodHref, country, structure = 'company
     <>
       <MentionExemple lang="en" touched={touched} champs={[{}, { options: [] }]} suppose={`Example for a ${(c === 'au' && company ? 'Pty Ltd company' : STRUCTURE_LABEL[s].toLowerCase())} in ${IN_NAME[c]} kept ${yearsTxt}`} />
       {compare && <div className="mb-4 rounded-lg border border-accent-300 bg-white p-3"><p className="text-sm font-medium text-navy-700">{`In ${IN_NAME[c]}, over ${yearsTxt}, a ${c === 'au' ? 'Pty Ltd' : 'limited'} company costs more than trading in your own name by`}</p><p className="tabular-nums text-3xl font-bold text-navy-900">{f(plan({ country: c, structure: 'company', years: n, method: 'online', reserveName: false, close }).total)}</p><p className="text-sm text-navy-800">{`Sole trader: ${f(0)} in your own name, ${f(plan({ country: c, structure: 'soleName', years: n, method: 'online' }).total, c === 'cafed' ? 'caon' : c)} with a business name. Detail below.`}</p></div>}
-      <Head label={`Official fees, ${COUNTRY_NAME[c]}, over ${yearsTxt}`} value={f(p.total)} sub={company ? `${f(p.start)} to start, ${f(p.yearly)} a year${close ? `, ${f(p.end)} to close` : ''}` : p.total === 0 ? 'Nothing to pay to a registry to trade under your own name' : `${f(p.total)} for the business name, nothing else to a registry`} />
+      {/* Sole trader vs company page: the difference box above is the headline, the same total is not repeated (testers 2026-11-26). */}
+      {!compare && <Head label={`Official fees, ${COUNTRY_NAME[c]}, over ${yearsTxt}`} value={f(p.total)} sub={company ? `${f(p.start)} to start, ${f(p.yearly)} a year${close ? `, ${f(p.end)} to close` : ''}` : p.total === 0 ? 'Nothing to pay to a registry to trade under your own name' : `${f(p.total)} for the business name, nothing else to a registry`} />}
       {p.fellBack && <p className="mt-2 text-sm font-semibold text-navy-900">No paper route for some steps here: online fee shown.</p>}
       <Rows rows={p.lines.map((l) => [LINE_LABEL(l.key, s === 'company' ? c : (c === 'cafed' ? 'caon' : c), n), f(l.amount)] as [string, string])} />
       {p.notes.map((k) => <Note key={k}>{NOTE[k]}</Note>)}

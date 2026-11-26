@@ -1,0 +1,1 @@
+fd6cf2d — build local du 2026-11-26, captures reports/test-naif-2026-11-26-tour05/captures

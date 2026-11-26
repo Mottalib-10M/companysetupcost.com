@@ -147,7 +147,7 @@ summary::-webkit-details-marker { display: none; }
 
 /* Background text folded under the result (components/Fold.astro): the screen shows the titles, the text stays in the HTML. */
 .fold { border-top: 1px solid var(--color-navy-200); }
-.fold > summary { cursor: pointer; list-style: none; padding: 0.9rem 0; font-family: var(--font-serif, serif); font-size: 1.2rem; font-weight: 650; color: var(--color-navy-900); }
-.fold > summary::after { content: '+'; float: right; color: var(--color-navy-600); }
+.fold > summary { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; cursor: pointer; list-style: none; padding: 0.9rem 0; font-family: var(--font-serif, serif); font-size: 1.2rem; font-weight: 650; color: var(--color-navy-900); }
+.fold > summary::after { content: '+'; flex: none; color: var(--color-navy-600); }
 .fold[open] > summary::after { content: '–'; }
 .fold > summary > .fold-h { display: inline; font: inherit; margin: 0; color: inherit; }
