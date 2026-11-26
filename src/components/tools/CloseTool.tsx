@@ -4,7 +4,6 @@
  */
 import { useEffect, useState } from 'react';
 import { Shell, Head, Rows, Note } from '../calc/kit';
-import MentionExemple from '../calc/MentionExemple';
 import CountryChips, { useCountry, PickList } from './CountryChips';
 import { Officiel, CLOSE } from './official';
 import { closing, money, COUNTRIES, COUNTRY_NAME, IN_NAME, type Country } from '../../lib/engine/index';
@@ -51,7 +50,6 @@ export default function CloseTool({ id, methodHref, country }: Props) {
       rows={COUNTRIES.map((o) => { const x = closing(o, 'online').close; return [o, x === 0 ? 'No fee' : money(x, o, x % 1 ? 2 : 0)] as [Country, string]; })} />
   ) : (
     <>
-      <MentionExemple lang="en" touched={touched} champs={[{ options: [] }]} suppose={`For a company that owes nothing, in ${IN_NAME[c]}`} />
       <Head label={`Registry fee to close, ${COUNTRY_NAME[c]}`} value={fee(r.close)} sub={WAIT[c]} />
       <Rows rows={[
         ['Form', FORM[c]],
@@ -64,5 +62,6 @@ export default function CloseTool({ id, methodHref, country }: Props) {
       <Note>{r.close === 0 ? 'No registry fee' : `${f(r.close)} is the registry fee only`}: {c === 'ie' ? 'the newspaper notice and ' : ''}an accountant for the final accounts and tax returns is extra. Only for a company that owes nothing. If it still owes money it cannot pay, it must go through a liquidator (a professional appointed to wind it up), at a far higher cost. {r.restore != null ? `Reopening the company later, if ever needed, costs ${f(r.restore)}: not part of closing. ` : ''}{methodHref && <a href={methodHref} className="underline">How we count</a>}</Note>
     </>
   );
-  return <Shell id={id} form={form} result={result} />;
+  // 2026-11-26: Shell places the example mention at the top of the card, only once a country is shown.
+  return <Shell id={id} form={form} result={result} lang="en" exemple={cc ? { touched: touched, champs: [{ options: [] }], suppose: `For a company that owes nothing, in ${IN_NAME[c]}` } : undefined} />;
 }

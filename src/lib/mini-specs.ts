@@ -1,5 +1,9 @@
 /** Mini-simulators (RECETTE §9.3). Every figure comes from the engine (lib/engine/index.ts), never a second calculation. */
 import type { MiniSpec } from './mini-types';
+import P from '../data/params-2026.json';
+
+/** The one example of the whole site (params-2026.json `exemple`, 2026-11-26): same years and days on every page. */
+const EX = P.exemple.valeurs;
 import { plan, latePenalty, closing, businessNameCost, money, COUNTRIES, COUNTRY_NAME, IN_NAME, type Country } from './engine/index';
 
 /** Country field (trame 2026-11-25): empty by default (« Choose your country », value 0), one number per country for the
@@ -8,13 +12,13 @@ export const paysNo = (c: Country) => COUNTRIES.indexOf(c) + 1;
 const COUNTRY = (list: Country[] = COUNTRIES, rapides: Country[] = list.slice(0, 3)) => ({ id: 'c', label: 'Country', def: 0, choisir: 'Choose your country', options: list.map((c) => ({ value: String(paysNo(c)), label: COUNTRY_NAME[c] })), rapides: rapides.map((c) => String(paysNo(c))), remember: 'csc-pays' });
 const pick = (_list: Country[], v: number) => COUNTRIES[Math.round(v) - 1];
 const yrs = (n: number) => `${n} ${n === 1 ? 'year' : 'years'}`;
-const YEARS = (def: number) => ({ id: 'y', label: 'How long you keep it', def, unit: 'years', max: 50 });
+const YEARS = () => ({ id: 'y', label: 'How long you keep it', def: EX.y, unit: 'years', max: 50 });
 const YESNO = [{ value: '0', label: 'No' }, { value: '1', label: 'Yes' }];
 
 /** Company over N years in one country (one page per country). */
 const company = (c: Country): (() => MiniSpec) => () => ({
   title: `${COUNTRY_NAME[c]}: a company over the years`, cta: 'Full calculator with every option',
-  inputs: [YEARS(3), { id: 'x', label: 'Include the fee to close it at the end?', def: 1, options: YESNO }],
+  inputs: [YEARS(), { id: 'x', label: 'Include the fee to close it at the end?', def: EX.x, options: YESNO }],
   exemple: (v) => `Example for a company in ${IN_NAME[c]} kept ${yrs(Math.round(v.y))}`,
   run: (v) => {
     const n = Math.max(1, Math.round(v.y || 1));
@@ -28,7 +32,7 @@ const LATE_L: Country[] = ['uk', 'ie', 'au'];
 const ON_TIME: Record<string, string> = { uk: 'Annual accounts filed on time (the yearly fee to stay registered is paid separately)', ie: 'Annual return fee, paid every year anyway', au: 'Annual review fee, paid every year anyway' };
 const lateFor = (): MiniSpec => ({
   title: 'If you file late: the penalty', cta: 'Late penalties in detail',
-  inputs: [COUNTRY(LATE_L), { id: 'd', label: 'Days late', def: 0, unit: 'days', max: 3650 }],
+  inputs: [COUNTRY(LATE_L), { id: 'd', label: 'Days late', def: EX.d, unit: 'days', max: 3650 }],
   exemple: (v) => (Math.round(v.d) === 0 ? `Example for a filing made on time in ${IN_NAME[pick(LATE_L, v.c)]}` : `Example for a filing ${Math.round(v.d)} days late in ${IN_NAME[pick(LATE_L, v.c)]}`),
   run: (v) => {
     const c = pick(LATE_L, v.c); const d = Math.max(0, Math.round(v.d || 0)); const r = latePenalty(c, d);
@@ -44,7 +48,7 @@ const SPECS: Record<string, () => MiniSpec> = {
   /** Sole trader against a company, same country, same years. */
   sole_vs_co: () => ({
     title: 'Sole trader or company: the registry bill', cta: 'Compare every country',
-    inputs: [COUNTRY(), YEARS(5)],
+    inputs: [COUNTRY(), YEARS()],
     exemple: (v) => `Example for ${IN_NAME[pick(COUNTRIES, v.c)]} over ${yrs(Math.round(v.y))}`,
     run: (v) => {
       const c = pick(COUNTRIES, v.c); const n = Math.max(1, Math.round(v.y || 1));
@@ -58,7 +62,7 @@ const SPECS: Record<string, () => MiniSpec> = {
     const L: Country[] = ['au', 'ie', 'caon'];
     return {
       title: 'A business name over the years', cta: 'All the business name rules',
-      inputs: [COUNTRY(L), YEARS(5)],
+      inputs: [COUNTRY(L), YEARS()],
       exemple: (v) => `Example for ${IN_NAME[pick(L, v.c)]} over ${yrs(Math.round(v.y))}`,
       run: (v) => {
         const c = pick(L, v.c); const n = Math.max(1, Math.round(v.y || 1)); const b = businessNameCost(c, n);

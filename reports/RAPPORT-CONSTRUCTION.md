@@ -88,3 +88,21 @@ testeurs ; `python3 ~/Documents/GitHub/_trame/check-test-naif.py <site> --moyenn
   le wrapper (-t 600) échoue en boucle (75) : plusieurs heures perdues cette nuit.
 - Mon écart : deux scripts Playwright (check-url-propre, check-nombres) lancés une fois hors verrou pendant
   l'attente, et une file prise par `lockf` direct (même fichier) avant le rappel du coordinateur.
+
+## 2026-11-26 (suite) : PILOTE de la factory corrigée — portage du 2026-11-26, tour 08
+- Portage (REPORT-SITES.md §2026-11-26) par fusion à trois voies (base = banc-A c78775f, la trame du 25/11) :
+  copiés mini-etat, mini-types, MentionExemple, NumberField, Clamp, Sources, LegalIdentity, Fond, gen-flag-icon,
+  tests 11-26 et 11-14 ; fusionnés sans conflit libelles-trame, MiniSimAutonome, GuideLayout, tests 11-25 et
+  testeurs-naifs, check-trame, check-simulateurs, check-cookies, check-layout ; à la main : MiniSim (garde l'événement
+  `csc-country` et l'absence du bouton « Back to »), kit.tsx (garde `rappel` et la carte sans fond tant qu'il n'y a pas de
+  résultat, prend `lang`/`exemple`), PageLayout (sources en <details> de la trame, gris navy-700 du site pour le
+  contraste), BaseLayout (2 blocs : `navChoix`, `data-nav-liens text-white`, plus de text-navy-700 sur bandeau bleu).
+- Outils maison (CostTool, LateTool, CloseTool) : mention d'exemple posée par `Shell` (`exemple`, seulement une fois un
+  pays affiché) ; la liste des pays (PickList) porte `data-attente`.
+- Personnage d'exemple unique : params-2026.json `exemple.valeurs` { y: 5, x: 1, d: 10 } ; plus de 1 an / 3 ans / 5 ans
+  selon la page ni de 45 jours (10 jours) ; minis et outils lisent ces valeurs.
+- Type d'entreprise en 3 boutons (Toggle) au lieu d'une liste ; minis en doublon retirés (late sur
+  register-a-limited-company, co_caon sur trade-name-registration).
+- Replis (Fold) : bouton « Open ▾ / Close ▴ » au lieu d'un « + » ; phrase sans position.
+- package.json : `check` = `check:statique` + `check:navigateur` (sous verrou) ; `preview --host 127.0.0.1`.
+- Comptable : toujours NON chiffré (décision de l'éditeur en attente).

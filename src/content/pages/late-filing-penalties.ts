@@ -2,7 +2,6 @@ import { defineGuide } from '../../lib/guide-types';
 import { K } from '../k';
 export default defineGuide({
   id: 'late-filing-penalties', group: 'close', order: 2, tool: 'late',
-  outil: { days: 45 },
   related: ['companies-house-fees', 'irish-company-registration', 'australian-company-registration', 'close-a-business'],
   sources: ['chLate', 'croFees', 'asicReview', 'chFees'],
   en: {

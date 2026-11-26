@@ -47,7 +47,7 @@ export default function CountryChips({ id, label, list, value, onChange, remembe
 /** `rows[i][2]`: what the total is made of, under the country (testers: « Ireland €165 » was read as the closing fee). */
 export function PickList({ title, rows, onPick }: { title: string; rows: Array<[Country, string, string?]>; onPick: (c: Country) => void }) {
   return (
-    <div>
+    <div data-attente>{/* waiting for the reader's country: no example figure yet (trame 2026-11-26 test) */}
       <p className="text-base font-semibold text-navy-900">{title}</p>
       <p className="mt-1 text-xs text-navy-700">Tap your country. Each total is in its own currency, not converted.</p>
       <ul className="mt-2 divide-y divide-accent-200">

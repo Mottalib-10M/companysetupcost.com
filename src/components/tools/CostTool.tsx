@@ -4,15 +4,14 @@
  * First render = build defaults; the shared link is read after hydration (§17.5).
  */
 import { useEffect, useState } from 'react';
-import SelectField from '../ui/SelectField';
 import NumberField from '../ui/NumberField';
 import Toggle from '../ui/Toggle';
 import { Shell, Head, Rows, Note } from '../calc/kit';
-import MentionExemple from '../calc/MentionExemple';
 import CountryChips, { useCountry, PickList } from './CountryChips';
 import { Officiel, REGISTER, SOLE } from './official';
 import { plan, money, businessNameCost, COUNTRIES, COUNTRY_NAME, IN_NAME, C, type Country, type Structure, type Method } from '../../lib/engine/index';
 import { readParams, updateURL } from '../../lib/url-state';
+import P from '../../data/params-2026.json';
 
 interface Props { id: string; lang: 'en'; methodHref?: string; country?: Country; structure?: Structure; years?: number; close?: boolean; /** Sole trader vs company page: the difference is the headline. */ compare?: boolean }
 
@@ -48,7 +47,7 @@ function bizNote(c: Country, n: number): string {
   return b.years ? `Business name: ${m(b.fee)} for each ${b.years}-year period.` : `Business name: ${m(b.fee)}, paid once.`;
 }
 
-export default function CostTool({ id, methodHref, country, structure = 'company', years: y0 = 5, close: x0 = true, compare = false }: Props) {
+export default function CostTool({ id, methodHref, country, structure = 'company', years: y0 = P.exemple.valeurs.y, close: x0 = P.exemple.valeurs.x === 1, compare = false }: Props) {
   const [cc, setC, remembered] = useCountry(country, COUNTRIES, () => touch('c'));
   const c: Country = cc || 'uk'; // shortcut: figures computed for the UK while no country is chosen, never shown
   const [s, setS] = useState<Structure>(structure);
@@ -83,7 +82,8 @@ export default function CostTool({ id, methodHref, country, structure = 'company
     <>
       <div className="grid gap-4 sm:grid-cols-2">
         <CountryChips id={`${id}-c`} label="Country" list={COUNTRIES} value={cc} remembered={remembered} onChange={(v) => { setC(v); touch('c'); }} />
-        <SelectField id={`${id}-s`} label="Business type" value={s} onChange={(v) => { setS(v as Structure); touch('s'); }} options={(Object.keys(STRUCTURE_LABEL) as Structure[]).map((o) => ({ value: o, label: o === 'company' && cc === 'au' ? 'Proprietary company (Pty Ltd)' : STRUCTURE_LABEL[o] }))} />
+        {/* 2026-11-26: three choices, shown as buttons (a short list hid the other two types). */}
+        <Toggle id={`${id}-s`} label="Business type" value={s} onChange={(v) => { setS(v as Structure); touch('s'); }} options={(['company', 'soleName', 'sole'] as Structure[]).map((o) => ({ value: o, label: o === 'company' ? (cc === 'au' ? 'Pty Ltd company' : 'Limited company') : o === 'soleName' ? 'Sole trader, business name' : 'Sole trader, own name' }))} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <NumberField id={`${id}-y`} label="How many years" value={years} onChange={(v) => { setYears(v); touch('y'); }} unit={n === 1 ? 'year' : 'years'} min={1} max={50} help={company ? 'One yearly fee per year.' : s === 'soleName' ? 'Renewals included.' : undefined} />
@@ -110,8 +110,7 @@ export default function CostTool({ id, methodHref, country, structure = 'company
       rows={COUNTRIES.map((o) => { const q = plan({ country: o, structure: s, years: n, method: 'online', reserveName: false, close: company && close }); return [o, f(q.total, o), company ? `${f(q.start, o)} to open, ${f(q.yearly, o)} a year${close ? `, ${f(q.end, o)} to close` : ''}` : undefined] as [Country, string, string?]; })} />
   ) : (
     <>
-      <MentionExemple lang="en" touched={touched} champs={[{}, { options: [] }]} suppose={`Example for a ${(c === 'au' && company ? 'Pty Ltd company' : STRUCTURE_LABEL[s].toLowerCase())} in ${IN_NAME[c]} kept ${yearsTxt}`} />
-      {compare && <div className="mb-4 rounded-lg border border-accent-300 bg-white p-3"><p className="text-sm font-medium text-navy-700">{`In ${IN_NAME[c]}, over ${yearsTxt}, a ${c === 'au' ? 'Pty Ltd' : 'limited'} company costs more than trading in your own name by`}</p><p className="tabular-nums text-3xl font-bold text-navy-900">{f(plan({ country: c, structure: 'company', years: n, method: 'online', reserveName: false, close }).total)}</p><p className="text-sm text-navy-800">{`Sole trader: ${f(0)} in your own name, ${f(plan({ country: c, structure: 'soleName', years: n, method: 'online' }).total, c === 'cafed' ? 'caon' : c)} with a business name. Detail below.`}</p></div>}
+      {compare && <div className="mb-4 rounded-lg border border-accent-300 bg-white p-3"><p className="text-sm font-medium text-navy-700">{`In ${IN_NAME[c]}, over ${yearsTxt}, a ${c === 'au' ? 'Pty Ltd' : 'limited'} company costs more than trading in your own name by`}</p><p className="tabular-nums text-3xl font-bold text-navy-900">{f(plan({ country: c, structure: 'company', years: n, method: 'online', reserveName: false, close }).total)}</p><p className="text-sm text-navy-800">{`Sole trader: ${f(0)} in your own name, ${f(plan({ country: c, structure: 'soleName', years: n, method: 'online' }).total, c === 'cafed' ? 'caon' : c)} with a business name.`}</p></div>}
       {/* Sole trader vs company page: the difference box above is the headline, the same total is not repeated (testers 2026-11-26). */}
       {!compare && <Head label={`Official fees, ${COUNTRY_NAME[c]}, over ${yearsTxt}`} value={f(p.total)} sub={company ? `${f(p.start)} to start, ${f(p.yearly)} a year${close ? `, ${f(p.end)} to close` : ''}` : p.total === 0 ? 'Nothing to pay to a registry to trade under your own name' : `${f(p.total)} for the business name, nothing else to a registry`} />}
       {p.fellBack && <p className="mt-2 text-sm font-semibold text-navy-900">No paper route for some steps here: online fee shown.</p>}
@@ -131,5 +130,6 @@ export default function CostTool({ id, methodHref, country, structure = 'company
       <Note>{methodHref && <a href={methodHref} className="underline">How we count</a>}</Note>
     </>
   );
-  return <Shell id={id} form={form} result={result} />;
+  // 2026-11-26: Shell places the example mention at the top of the card, only once a country is shown.
+  return <Shell id={id} form={form} result={result} lang="en" exemple={cc ? { touched: touched, champs: [{}, { options: [] }], suppose: `Example for a ${(c === 'au' && company ? 'Pty Ltd company' : STRUCTURE_LABEL[s].toLowerCase())} in ${IN_NAME[c]} kept ${yearsTxt}` } : undefined} />;
 }

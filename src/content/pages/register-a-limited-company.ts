@@ -1,8 +1,8 @@
 import { defineGuide } from '../../lib/guide-types';
 import { K } from '../k';
 export default defineGuide({
-  id: 'register-a-limited-company', group: 'register', order: 1, tool: 'cost', mini: 'late', miniHref: 'late-filing-penalties',
-  outil: { country: 'uk', structure: 'company', years: 5 },
+  id: 'register-a-limited-company', group: 'register', order: 1, tool: 'cost',
+  outil: { country: 'uk', structure: 'company' },
   related: ['companies-house-fees', 'strike-off-a-company', 'sole-trader-vs-limited-company', 'register-company-name'],
   sources: ['chFees', 'chRegister', 'chFormation', 'chName', 'chConfirmation', 'chNews'],
   en: {

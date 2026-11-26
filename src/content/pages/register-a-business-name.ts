@@ -2,7 +2,7 @@ import { defineGuide } from '../../lib/guide-types';
 import { K } from '../k';
 export default defineGuide({
   id: 'register-a-business-name', group: 'names', order: 2, tool: 'cost',
-  outil: { structure: 'soleName', years: 5 },
+  outil: { structure: 'soleName' },
   related: ['trade-name-registration', 'register-company-name', 'sole-trader-registration', 'australian-company-registration'],
   sources: ['asicBusinessName', 'asicFees', 'ieBusinessName', 'onFees', 'ukSole'],
   en: {

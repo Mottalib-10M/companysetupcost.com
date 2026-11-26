@@ -2,7 +2,7 @@ import { defineGuide } from '../../lib/guide-types';
 import { K } from '../k';
 export default defineGuide({
   id: 'australian-company-registration', group: 'register', order: 4, tool: 'cost',
-  outil: { country: 'au', structure: 'company', years: 5 },
+  outil: { country: 'au', structure: 'company' },
   related: ['register-a-business-name', 'sole-trader-registration', 'late-filing-penalties', 'close-a-business'],
   sources: ['asicFees', 'asicSteps', 'asicReview', 'asicDereg', 'auAbn'],
   en: {

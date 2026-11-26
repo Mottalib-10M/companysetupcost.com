@@ -2,7 +2,7 @@ import { defineGuide } from '../../lib/guide-types';
 import { K } from '../k';
 export default defineGuide({
   id: 'sole-trader-vs-limited-company', group: 'names', order: 4, tool: 'cost',
-  outil: { structure: 'company', years: 5, compare: true },
+  outil: { structure: 'company', compare: true },
   related: ['sole-trader-registration', 'register-a-limited-company', 'how-to-start-a-business', 'close-a-business'],
   sources: ['ukStructures', 'auSole', 'chFees', 'croFees', 'asicFees', 'nzFees', 'isedFees'],
   en: {

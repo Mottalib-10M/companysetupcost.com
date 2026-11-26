@@ -2,7 +2,7 @@ import { defineGuide } from '../../lib/guide-types';
 import { K } from '../k';
 export default defineGuide({
   id: 'companies-house-fees', group: 'close', order: 1, tool: 'cost', mini: 'late', miniHref: 'late-filing-penalties',
-  outil: { country: 'uk', structure: 'company', years: 5 },
+  outil: { country: 'uk', structure: 'company' },
   related: ['register-a-limited-company', 'late-filing-penalties', 'strike-off-a-company', 'close-a-business'],
   sources: ['chFees', 'chNews', 'chLate', 'chConfirmation', 'chStrikeOff'],
   en: {

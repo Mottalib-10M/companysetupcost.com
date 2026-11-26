@@ -1,8 +1,8 @@
 import { defineGuide } from '../../lib/guide-types';
 import { K } from '../k';
 export default defineGuide({
-  id: 'trade-name-registration', group: 'names', order: 3, tool: 'cost', mini: 'co_caon', miniHref: 'canadian-company-registration',
-  outil: { country: 'caon', structure: 'soleName', years: 5 },
+  id: 'trade-name-registration', group: 'names', order: 3, tool: 'cost',
+  outil: { country: 'caon', structure: 'soleName' },
   related: ['register-a-business-name', 'canadian-company-registration', 'register-company-name', 'sole-trader-registration'],
   sources: ['onFees', 'isedFees', 'ieBusinessName', 'asicBusinessName'],
   en: {

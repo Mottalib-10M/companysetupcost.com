@@ -6,11 +6,11 @@ import { useEffect, useState } from 'react';
 import NumberField from '../ui/NumberField';
 import Toggle from '../ui/Toggle';
 import { Shell, Head, Rows, Note } from '../calc/kit';
-import MentionExemple from '../calc/MentionExemple';
 import CountryChips, { useCountry, PickList } from './CountryChips';
 import { Officiel, LATE as OFFICIAL } from './official';
 import { C, latePenalty, money, COUNTRY_NAME, IN_NAME, type Country } from '../../lib/engine/index';
 import { readParams, updateURL } from '../../lib/url-state';
+import P from '../../data/params-2026.json';
 
 const LATE: Country[] = ['uk', 'ie', 'au'];
 const WHAT: Record<string, string> = {
@@ -20,7 +20,7 @@ const WHAT: Record<string, string> = {
 };
 interface Props { id: string; lang: 'en'; methodHref?: string; country?: Country; days?: number }
 
-export default function LateTool({ id, methodHref, country, days: d0 = 45 }: Props) {
+export default function LateTool({ id, methodHref, country, days: d0 = P.exemple.valeurs.d }: Props) {
   const [cc, setC, remembered] = useCountry(country, LATE, () => touch('c'));
   const c: Country = cc || 'uk'; // shortcut: computed for the UK while no country is chosen, never shown
   const [days, setDays] = useState(d0);
@@ -56,7 +56,6 @@ export default function LateTool({ id, methodHref, country, days: d0 = 45 }: Pro
       rows={LATE.map((o) => [o, money(latePenalty(o, n).amount, o, 0)] as [Country, string])} />
   ) : (
     <>
-      <MentionExemple lang="en" touched={touched.d ? touched : {}} champs={[{}]} suppose={`Example for a filing ${n} days late in ${IN_NAME[c]}`} />
       <Head label={`Late penalty, ${COUNTRY_NAME[c]}`} value={f(r.amount)} sub={n === 0 ? 'On time: no penalty' : c === 'ie' && r.amount < ieL.max ? `${WHAT[c]}: ${f(ieL.initial)} + ${f(ieL.perDay)} × ${n} days` : WHAT[c]} />
       {c === 'uk' && repeat && n > 0 && <p className="mt-2 text-sm font-semibold text-navy-900">Doubled: accounts late two years in a row.</p>}
       <Rows rows={steps} />
@@ -64,5 +63,6 @@ export default function LateTool({ id, methodHref, country, days: d0 = 45 }: Pro
       <Note>{c === 'uk' ? 'Companies House sends the penalty notice on its own; you can appeal only with a reason outside your control.' : c === 'ie' ? 'The CRO adds the late fee when the return is filed.' : 'ASIC charges the late fee on top of the annual review fee.'} {methodHref && <a href={methodHref} className="underline">How we count</a>}</Note>
     </>
   );
-  return <Shell id={id} form={form} result={result} />;
+  // 2026-11-26: Shell places the example mention at the top of the card, only once a country is shown.
+  return <Shell id={id} form={form} result={result} lang="en" exemple={cc ? { touched: touched.d ? touched : {}, champs: [{}], suppose: `Example for a filing ${n} days late in ${IN_NAME[c]}` } : undefined} />;
 }

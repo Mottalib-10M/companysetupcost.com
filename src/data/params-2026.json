@@ -109,5 +109,10 @@
     "nzReview": { "url": "https://www.companiesoffice.govt.nz/insights-and-articles/review-of-companies-office-fees-and-levies/", "label": { "en": "New Zealand Companies Office: Review of Companies Office fees and levies" }, "published": "2025-11-04" },
     "nzRemoval": { "url": "https://companies-register.companiesoffice.govt.nz/help-centre/closing-a-company/applying-to-remove-your-company-from-the-register/", "label": { "en": "New Zealand Companies Office: Applying to remove your company from the register" } },
     "nzNzbn": { "url": "https://www.nzbn.govt.nz/get-an-nzbn/self-employed-or-sole-trader/", "label": { "en": "NZBN: Applying for an NZBN if you are self-employed" } }
+  },
+  "exemple": {
+    "_regle": "Un seul personnage d'exemple pour tout le site (2026-11-26, MASTERFACTORY §9.3) : chaque outil et mini-simulateur part de ces valeurs. y = années gardées, x = 1 frais de fermeture compté, d = jours de retard d'un dépôt. Seul le type d'entreprise suit le sujet de la page, et la mention d'exemple le dit.",
+    "description": { "en": "Example for a business kept 5 years and closed at the end; a filing 10 days late" },
+    "valeurs": { "y": 5, "x": 1, "d": 10 }
   }
 }
