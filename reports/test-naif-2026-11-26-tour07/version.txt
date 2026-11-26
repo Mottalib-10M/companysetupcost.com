@@ -1,0 +1,1 @@
+47f9cc8 — build local du 2026-11-26, captures reports/test-naif-2026-11-26-tour07/captures

@@ -1,4 +1,4 @@
-# companysetupcost.com — état de construction (2026-11-26, tour 05)
+# companysetupcost.com — état de construction (2026-11-26, ARRÊTÉ à la demande de l'éditeur pendant le tour 07)
 
 Étape 3 du §15.3, testeurs naïfs. **Non validé.** `npm run check` à 0 sur le dernier commit.
 En pause : l'éditeur a validé une refonte de la trame (menu court, pays vide par défaut, texte de fond et sources
@@ -11,6 +11,9 @@ repliés sous le résultat), à porter dans ce site avant le prochain tour.
 | 02 | 1f780ce | 7/7/6 · 7/6/5 · 6/6/5 | 6,7 / 6,3 / 5,3 |
 | 03 | 253acca | 7/6/6 · 7/7/6 · 7/7/8 | 7,0 / 6,7 / 6,7 |
 | 04 | 574ef54 | 7/8/6 · 7/7/6 · 7/7/7 | 7,0 / 7,3 / 6,3 |
+| 05 | fd6cf2d | 7/7/6 · 7/6/6 · 7/7/8 | 7,0 / 6,7 / 6,7 |
+| 06 | b5a8d97 | 7/7/7 · 7/7/6 · 7/7/7 | 7,0 / 7,0 / 6,7 |
+| 07 | 47f9cc8 | interrompu (stop de l'éditeur) | — |
 
 Seul critère sous le seuil au tour 04 : Utilité (6, 6, 7).
 
@@ -64,3 +67,24 @@ testeurs ; `python3 ~/Documents/GitHub/_trame/check-test-naif.py <site> --moyenn
 - Coût du comptable : NON chiffré (en attente de la décision de l'éditeur).
 - Verrou Playwright très encombré la nuit du 26 (un job seo-platform le tient > 1 h) : check, commit et captures
   enchaînés sous un seul verrou (scratchpad csc-t05.sh).
+
+## Arrêt du 2026-11-26 (demande de l'éditeur : la factory est corrigée à la source, tours faussés)
+- Dernier commit testable : 47f9cc8 (corrections du tour 06), `npm run check` à 0 sur ce commit (sous le verrou).
+- Tour 07 : captures faites (reports/test-naif-2026-11-26-tour07/captures, version.txt), testeurs lancés puis
+  interrompus par le stop ; leurs rapports éventuels ne comptent pas. Pas de synthèse.
+- Tours 05 et 06 : synthèses dans leurs dossiers. Utilité à 6,7 aux deux tours (seuil 7) ; Clarté 7,0.
+- Reproches qui restent : comptable non chiffré (attente de l'éditeur) ; pénalité d'exemple à 45 jours jugée
+  inquiétante ; contenu replié peu ouvert ; défauts qui changent d'une page à l'autre (1 an / 5 ans).
+- Serveurs de prévisualisation arrêtés.
+
+## Défauts de trame rencontrés (pour l'éditeur)
+- Menu mobile `details name="menu"` (rubriques exclusives) : `captures.mjs` « déplie toutes les rubriques » mais n'en
+  montre qu'une (la dernière) ; les testeurs ne voient pas le menu entier.
+- `astro preview` écoute en IPv6 (localhost) seulement : `curl http://127.0.0.1:6127` échoue ; il faut `--host 127.0.0.1`.
+- Mention d'exemple de la trame : « Type your own figures above » alors que, sur téléphone, le résultat est sous les
+  champs mais la mention en haut de la carte ; un pays retenu (mémoire) suffisait à la retirer (corrigé ici dans LateTool).
+- Bouton « Back to Ireland » (`data-retour`) lu comme une erreur sur une page d'un autre pays (retiré ici).
+- Verrou Playwright : `lockf` n'est pas équitable ; avec 50 à 70 attentes et des jobs de 1 à 2 h (-t 7200/21600),
+  le wrapper (-t 600) échoue en boucle (75) : plusieurs heures perdues cette nuit.
+- Mon écart : deux scripts Playwright (check-url-propre, check-nombres) lancés une fois hors verrou pendant
+  l'attente, et une file prise par `lockf` direct (même fichier) avant le rappel du coordinateur.
