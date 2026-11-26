@@ -8,6 +8,7 @@ const sections = Astro.props.html.split(/(?=<h2>)/).map((sec) => {
 });
 ---
 <div>
+  {sections.some((f) => f.title) && <p class="mb-1 text-sm text-navy-700">More detail below: tap a heading to open it.</p>}
   {sections.map((f) => f.title
     ? <details class="fold not-prose"><summary><h2 class="fold-h" set:html={f.title} /></summary><div class="prose prose-slate max-w-none pb-4"><Fragment set:html={f.html} /></div></details>
     : <div class="prose prose-slate max-w-none"><Fragment set:html={f.html} /></div>)}

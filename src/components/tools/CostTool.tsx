@@ -49,7 +49,7 @@ function bizNote(c: Country, n: number): string {
 }
 
 export default function CostTool({ id, methodHref, country, structure = 'company', years: y0 = 5, close: x0 = true, compare = false }: Props) {
-  const [cc, setC] = useCountry(country, COUNTRIES, () => touch('c'));
+  const [cc, setC, remembered] = useCountry(country, COUNTRIES, () => touch('c'));
   const c: Country = cc || 'uk'; // shortcut: figures computed for the UK while no country is chosen, never shown
   const [s, setS] = useState<Structure>(structure);
   const [years, setYears] = useState(y0);
@@ -82,7 +82,7 @@ export default function CostTool({ id, methodHref, country, structure = 'company
   const form = (
     <>
       <div className="grid gap-4 sm:grid-cols-2">
-        <CountryChips id={`${id}-c`} label="Country" list={COUNTRIES} value={cc} onChange={(v) => { setC(v); touch('c'); }} />
+        <CountryChips id={`${id}-c`} label="Country" list={COUNTRIES} value={cc} remembered={remembered} onChange={(v) => { setC(v); touch('c'); }} />
         <SelectField id={`${id}-s`} label="Business type" value={s} onChange={(v) => { setS(v as Structure); touch('s'); }} options={(Object.keys(STRUCTURE_LABEL) as Structure[]).map((o) => ({ value: o, label: o === 'company' && cc === 'au' ? 'Proprietary company (Pty Ltd)' : STRUCTURE_LABEL[o] }))} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -107,7 +107,7 @@ export default function CostTool({ id, methodHref, country, structure = 'company
 
   const result = !cc ? (
     <PickList title={`Choose your country. Official fees for a ${STRUCTURE_LABEL[s].toLowerCase()} over ${yearsTxt}${company && close ? ', closing fee included' : ''}:`} onPick={(v) => { setC(v); touch('c'); }}
-      rows={COUNTRIES.map((o) => [o, f(plan({ country: o, structure: s, years: n, method: 'online', reserveName: false, close: company && close }).total, o)] as [Country, string])} />
+      rows={COUNTRIES.map((o) => { const q = plan({ country: o, structure: s, years: n, method: 'online', reserveName: false, close: company && close }); return [o, f(q.total, o), company ? `${f(q.start, o)} to open, ${f(q.yearly, o)} a year${close ? `, ${f(q.end, o)} to close` : ''}` : undefined] as [Country, string, string?]; })} />
   ) : (
     <>
       <MentionExemple lang="en" touched={touched} champs={[{}, { options: [] }]} suppose={`Example for a ${(c === 'au' && company ? 'Pty Ltd company' : STRUCTURE_LABEL[s].toLowerCase())} in ${IN_NAME[c]} kept ${yearsTxt}`} />

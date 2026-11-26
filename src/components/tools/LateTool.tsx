@@ -21,7 +21,7 @@ const WHAT: Record<string, string> = {
 interface Props { id: string; lang: 'en'; methodHref?: string; country?: Country; days?: number }
 
 export default function LateTool({ id, methodHref, country, days: d0 = 45 }: Props) {
-  const [cc, setC] = useCountry(country, LATE, () => touch('c'));
+  const [cc, setC, remembered] = useCountry(country, LATE, () => touch('c'));
   const c: Country = cc || 'uk'; // shortcut: computed for the UK while no country is chosen, never shown
   const [days, setDays] = useState(d0);
   const [repeat, setRepeat] = useState(false);
@@ -45,7 +45,7 @@ export default function LateTool({ id, methodHref, country, days: d0 = 45 }: Pro
   const form = (
     <>
       <div className="grid gap-4 sm:grid-cols-2">
-        <CountryChips id={`${id}-c`} label="Country" list={LATE} value={cc} onChange={(v) => { setC(v); touch('c'); }} />
+        <CountryChips id={`${id}-c`} label="Country" list={LATE} value={cc} remembered={remembered} onChange={(v) => { setC(v); touch('c'); }} />
         <NumberField id={`${id}-d`} label="Days late" value={days} onChange={(v) => { setDays(v); touch('d'); }} unit="days" min={0} max={3650} help="Count from the deadline to the day it reaches the registry." />
       </div>
       {c === 'uk' && <div className="grid gap-4 sm:grid-cols-2"><Toggle id={`${id}-r`} label="Accounts also late last year?" options={[{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }]} value={repeat ? 'yes' : 'no'} onChange={(v) => { setRepeat(v === 'yes'); touch('r'); }} /></div>}

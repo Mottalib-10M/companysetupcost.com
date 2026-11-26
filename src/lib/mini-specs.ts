@@ -25,14 +25,14 @@ const company = (c: Country): (() => MiniSpec) => () => ({
 
 /** Late filing penalty, default country by page; compared with the fee for filing on time. */
 const LATE_L: Country[] = ['uk', 'ie', 'au'];
-const ON_TIME: Record<string, string> = { uk: 'Annual accounts filed on time (the yearly confirmation statement fee is separate)', ie: 'Annual return fee, paid every year anyway', au: 'Annual review fee, paid every year anyway' };
+const ON_TIME: Record<string, string> = { uk: 'Annual accounts filed on time (the yearly fee to stay registered is paid separately)', ie: 'Annual return fee, paid every year anyway', au: 'Annual review fee, paid every year anyway' };
 const lateFor = (): MiniSpec => ({
   title: 'If you file late: the penalty', cta: 'Late penalties in detail',
   inputs: [COUNTRY(LATE_L), { id: 'd', label: 'Days late', def: 0, unit: 'days', max: 3650 }],
   exemple: (v) => (Math.round(v.d) === 0 ? `Example for a filing made on time in ${IN_NAME[pick(LATE_L, v.c)]}` : `Example for a filing ${Math.round(v.d)} days late in ${IN_NAME[pick(LATE_L, v.c)]}`),
   run: (v) => {
     const c = pick(LATE_L, v.c); const d = Math.max(0, Math.round(v.d || 0)); const r = latePenalty(c, d);
-    const onTime = c === 'uk' ? 'Free' : money(plan({ country: c, structure: 'company', years: 1, method: 'online' }).yearlyTotal, c);
+    const onTime = c === 'uk' ? 'No fee for the accounts' : money(plan({ country: c, structure: 'company', years: 1, method: 'online' }).yearlyTotal, c);
     const band = (x: number) => money(latePenalty(c, x).amount, c, 0);
     const steps: Array<[string, string]> = c === 'uk' ? [['Up to 1 month late', band(1)], ['1 to 3 months late', band(60)], ['3 to 6 months late', band(150)], ['More than 6 months late', band(300)]] : c === 'ie' ? [['1 day late', band(1)], ['Ceiling per return', band(10000)]] : [['Within 1 month of the due date', band(1)], ['More than 1 month late', band(60)]];
     return { head: [d === 0 ? 'On time: no penalty' : c === 'uk' ? 'Penalty for late annual accounts' : c === 'ie' ? 'Late fee on the annual return' : 'Late fee on the annual review', money(r.amount, c, 0)], rows: [[ON_TIME[c], onTime], ...steps] };

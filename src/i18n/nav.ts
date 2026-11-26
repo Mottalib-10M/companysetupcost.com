@@ -16,7 +16,7 @@ const inGroup = (g: Group, lang: Locale, court = false) => PAGES.filter((p) => p
 export const navCategories = (lang: Locale, court = true): Array<NavCategory & { sub?: string }> => GROUPS.map((g) => ({ label: (court ? GROUP_LABEL : GROUP_FULL)[g], ...(court ? { sub: GROUP_SUB[g] } : {}), links: inGroup(g, lang, court) })).filter((c) => c.links.length);
 /** « Your country » in the menu: leads to that country's company page. */
 const PAGE_PAYS: Array<[string, string]> = [['United Kingdom', 'register-a-limited-company'], ['Ireland', 'irish-company-registration'], ['Canada', 'canadian-company-registration'], ['Australia', 'australian-company-registration'], ['New Zealand', 'nz-company-registration']];
-export const navChoix = (lang: Locale) => ({ label: 'Your country', choisir: 'Your country', options: PAGE_PAYS.map(([label, id]) => ({ label, href: route(id, lang) })) });
+export const navChoix = (lang: Locale) => ({ label: 'Your country', choisir: 'Go to a country page', options: PAGE_PAYS.map(([label, id]) => ({ label, href: route(id, lang) })) });
 export const navDirect = (_lang: Locale): NavLink[] => [];
 export const footerColumns = (lang: Locale): NavCategory[] => [...navCategories(lang, false), { label: 'Site', links: ['home', 'method', 'about', 'contact', 'editorial', 'widget', 'terms', 'privacy', 'cookies'].map((i) => link(i, lang)) }];
 export const popularLinks = (_lang: Locale): NavLink[] => [];

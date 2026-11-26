@@ -1,7 +1,7 @@
 import { defineGuide } from '../../lib/guide-types';
 import { K } from '../k';
 export default defineGuide({
-  id: 'nz-company-registration', group: 'register', order: 5, tool: 'cost', mini: 'sole_vs_co', miniHref: 'sole-trader-vs-limited-company',
+  id: 'nz-company-registration', group: 'register', order: 5, tool: 'cost',
   outil: { country: 'nz', structure: 'company', years: 5 },
   related: ['register-company-name', 'sole-trader-registration', 'close-a-business', 'australian-company-registration'],
   sources: ['nzFees', 'nzReview', 'nzRemoval', 'nzNzbn'],
