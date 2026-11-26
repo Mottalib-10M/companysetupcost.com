@@ -1,4 +1,4 @@
-# companysetupcost.com — état de construction (2026-11-26, ARRÊTÉ à la demande de l'éditeur pendant le tour 07)
+# companysetupcost.com — état de construction (2026-11-26) : VALIDÉ au tour 08 (pilote de la factory corrigée)
 
 Étape 3 du §15.3, testeurs naïfs. **Non validé.** `npm run check` à 0 sur le dernier commit.
 En pause : l'éditeur a validé une refonte de la trame (menu court, pays vide par défaut, texte de fond et sources
@@ -13,7 +13,8 @@ repliés sous le résultat), à porter dans ce site avant le prochain tour.
 | 04 | 574ef54 | 7/8/6 · 7/7/6 · 7/7/7 | 7,0 / 7,3 / 6,3 |
 | 05 | fd6cf2d | 7/7/6 · 7/6/6 · 7/7/8 | 7,0 / 6,7 / 6,7 |
 | 06 | b5a8d97 | 7/7/7 · 7/7/6 · 7/7/7 | 7,0 / 7,0 / 6,7 |
-| 07 | 47f9cc8 | interrompu (stop de l'éditeur) | — |
+| 07 | 47f9cc8 | interrompu (stop de l'éditeur), non compté | — |
+| 08 | ba7822b | 8/8/7 · 7/8/8 · 7/8/8 | **7,3 / 8,0 / 7,7** (validé) |
 
 Seul critère sous le seuil au tour 04 : Utilité (6, 6, 7).
 
@@ -106,3 +107,27 @@ testeurs ; `python3 ~/Documents/GitHub/_trame/check-test-naif.py <site> --moyenn
 - Replis (Fold) : bouton « Open ▾ / Close ▴ » au lieu d'un « + » ; phrase sans position.
 - package.json : `check` = `check:statique` + `check:navigateur` (sous verrou) ; `preview --host 127.0.0.1`.
 - Comptable : toujours NON chiffré (décision de l'éditeur en attente).
+- Menu : « Running or closing », « Country pages » (check-layout : en-tête trop plein de 10 px à 1 024 px).
+- Ligne de rappel (kit.tsx) : montant gardé entier (`[overflow-wrap:break-word]`, `shrink-0`) ; la trame coupait « £263 » en « £26 / 3 ».
+- `check-puis-captures.sh` : 0 (3e passage ; 1er : check-layout, 2e : rappel coupé vu à la relecture). Commit ba7822b.
+- Tour 08 (reports/test-naif-2026-11-26-tour08) : 3 testeurs neufs, un cas tapé chacun (06 UK 3 ans, 07 Australie nom
+  commercial 3 ans, 08 fermeture Irlande). 8/8/7 · 7/8/8 · 7/8/8 → 7,3 / 8,0 / 7,7. `check-test-naif.py` : 0 défaut → VALIDÉ.
+  Pas de tour 09. Pistes notées dans la synthèse (biens restants → État, « 1 × 3 years… mix », « Renewals included »,
+  « Apply directly » pour fermer, « Canada (federal) » sur un nom commercial, lien vers les pénalités depuis la page UK).
+- Tour 07 (rapports non suivis dans git) : laissé tel quel, non compté.
+
+## Défauts de la factory vus pendant le pilote (2026-11-26)
+1. `_template/src/components/calc/kit.tsx` l. 52 : montant de la ligne de rappel en `min-w-0 … [overflow-wrap:anywhere]`
+   → « £263 » coupé en « £26 / 3 » à 390 px. Contourné ici (`shrink-0 max-w-[60%] [overflow-wrap:break-word]`).
+2. `tests/trame-2026-11-26.test.ts` l. 79 : tout `[data-calc]` doit porter `data-exemple` ou `data-attente` ; un outil
+   maison qui attend le pays (liste des pays) échoue tant qu'il n'a pas `data-attente`. REPORT-SITES.md ne le dit pas.
+3. `_template/scripts/check-layout.mjs` l. 472 (en-tête trop plein) et `check-simulateurs.py` (doublons de minis) :
+   nouvelles règles bloquantes sur un site déjà construit ; à annoncer dans la recette (menus et minis à revoir).
+4. Recette « copier / fusionner » sans base : les fichiers « à copier » avaient des retouches du site. Base utilisée ici :
+   `reports/trame-2026-11-26/banc-A/site` commit c78775f (= trame du 25/11) et `git merge-file` ; conflits seulement
+   sur MiniSim, kit, PageLayout, BaseLayout, test 11-14.
+5. `check-test-naif.py` l. 12 (docstring) : « chaque note ≥ 7 » alors que le code (l. 59) prend `note-min` 6.
+6. `check-puis-captures.sh` : `check:statique` (check-sources en réseau) prend 25 à 35 min avant d'entrer dans la file ;
+   chaque correction relance toute la chaîne (3 passages ici, ~2 h).
+7. `captures.mjs` : après un geste `taper`, l'écran « -1 » part défilé (titre coupé, relevé par 2 testeurs) ; nom de
+   fichier « …-c-ie-ie » (suffixe doublé).
