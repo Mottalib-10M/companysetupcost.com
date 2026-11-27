@@ -1,0 +1,18 @@
+01 / → /en/
+02 menu ☰ ouvert (rubriques dépliées)
+01 même page, replis ouverts (« 01-accueil-replis-… »)
+03 /en/sole-trader-vs-limited-company/
+03 même page, replis ouverts (« 03-en-sole-trader-vs-limited-company-replis-… »)
+04 /en/late-filing-penalties/
+04 même page, replis ouverts (« 04-en-late-filing-penalties-replis-… »)
+05 /en/companies-house-fees/
+05 même page, replis ouverts (« 05-en-companies-house-fees-replis-… »)
+-- téléphone neuf : mémoire vide, les gestes qui suivent sont tapés de zéro
+06 /en/register-a-limited-company/ → /en/register-a-limited-company/?c=uk&s=company&y=3 (gestes : taper=#outil-register-a-limited-company-y=3)
+06 même page, replis ouverts (« 06-en-register-a-limited-company-3-replis-… »)
+-- téléphone neuf : mémoire vide, les gestes qui suivent sont tapés de zéro
+07 /en/register-a-business-name/ → /en/register-a-business-name/?c=au&s=soleName&y=3 (gestes : choisir=#outil-register-a-business-name-c=au · taper=#outil-register-a-business-name-y=3)
+07 même page, replis ouverts (« 07-en-register-a-business-name-au-3-replis-… »)
+-- téléphone neuf : mémoire vide, les gestes qui suivent sont tapés de zéro
+08 /en/close-a-business/ → /en/close-a-business/?c=ie (gestes : choisir=#outil-close-a-business-c=ie)
+08 même page, replis ouverts (« 08-en-close-a-business-ie-replis-… »)

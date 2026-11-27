@@ -1,4 +1,4 @@
-# companysetupcost.com — état de construction (2026-11-26) : VALIDÉ au tour 08 (pilote de la factory corrigée)
+# companysetupcost.com — état de construction (2026-11-27) : VALIDÉ au tour 09 (factory du 27/11 : C, D, D3, D4 ; D6 non porté)
 
 Étape 3 du §15.3, testeurs naïfs. **Non validé.** `npm run check` à 0 sur le dernier commit.
 En pause : l'éditeur a validé une refonte de la trame (menu court, pays vide par défaut, texte de fond et sources
@@ -15,6 +15,7 @@ repliés sous le résultat), à porter dans ce site avant le prochain tour.
 | 06 | b5a8d97 | 7/7/7 · 7/7/6 · 7/7/7 | 7,0 / 7,0 / 6,7 |
 | 07 | 47f9cc8 | interrompu (stop de l'éditeur), non compté | — |
 | 08 | ba7822b | 8/8/7 · 7/8/8 · 7/8/8 | **7,3 / 8,0 / 7,7** (validé) |
+| 09 | c6a548d | 8/8/7 · 7/7/8 · 7/7/7 | **7,3 / 7,3 / 7,3** (validé, factory du 27/11) |
 
 Seul critère sous le seuil au tour 04 : Utilité (6, 6, 7).
 
@@ -146,3 +147,19 @@ testeurs ; `python3 ~/Documents/GitHub/_trame/check-test-naif.py <site> --moyenn
   aide « Renewals included. » → « Any renewal fee is counted. » (une phrase plus longue coinçait la demi-colonne, check-layout). Comptable : toujours NON chiffré.
 - check-motcle (nouveau) : 8 chapeaux « Terme : … » réécrits en phrase. tsc : 2 fautes de type corrigées.
 - Commit c143f05 ; `check:statique` 0.
+- D6 (libellé du repli « Affiner le calcul : N autres données ») : NON porté (message reçu alors que les captures du tour 09 étaient déjà dans la file du verrou).
+- Navigateur + captures : `check-puis-captures.sh` sortie 0 (2e passage ; 1er : check-layout, aide « If the name must be
+  renewed… » trop longue dans la demi-colonne, raccourcie, commit c6a548d). Vu : prix du cas en tête (£263, A$108, €15),
+  étape suivante sous le mini de companies-house-fees, aucune erreur JS.
+- Tour 09 (reports/test-naif-2026-11-27-tour09) : 8/8/7 · 7/7/8 · 7/7/7 → 7,3 / 7,3 / 7,3 ; `check-test-naif.py` 0 défaut
+  → VALIDÉ. Facilité −0,7 et Utilité −0,3 par rapport au tour 08. Arrêt (brief) : aucune correction après le tour.
+
+## Défauts de factory vus au portage du 27/11
+1. `_template/tests/trame-2026-11-27c.test.ts` (`rememberDivergents`, l. ~77) : une liste de pays PARTIELLE (même
+   numérotation) sous la même clé `remember` est refusée, alors que `valeurRetenue` (mini-etat.ts l. 46) rejette déjà une
+   valeur hors liste. Contourné ici : clé `csc-pays-<liste>` pour les listes partielles (mémoire entre pages perdue
+   pour ces minis ; sur la même page, l'événement `csc-country` les fait suivre l'outil principal).
+2. `decoupe.py` : dans `lot-testeur-K.txt`, le cas du testeur est en lignes 31-40 (après accueil, menu, pages) et la fin
+   du cas (suite4+) part en « référence » ; ETAT-D4 annonçait « son cas d'abord ». Contourné dans la consigne.
+3. `check-motcle.py` (nouveau) : 8 chapeaux « Terme : … » de ce site refusés (prévu par ETAT-D2) ; réécrits.
+4. tsc (nouveau dans check:statique) : `astro.config.mjs` `lastmod = new Date(...)` et un `any` d'index ; corrigés.
