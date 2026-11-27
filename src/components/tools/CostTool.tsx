@@ -87,7 +87,7 @@ export default function CostTool({ id, methodHref, country, structure = 'company
         <Toggle id={`${id}-s`} label="Business type" value={s} onChange={(v) => { setS(v as Structure); touch('s'); }} options={(['company', 'soleName', 'sole'] as Structure[]).map((o) => ({ value: o, label: o === 'company' ? (cc === 'au' ? 'Pty Ltd company' : 'Limited company') : o === 'soleName' ? 'Sole trader, business name' : 'Sole trader, own name' }))} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <NumberField id={`${id}-y`} label="How many years" value={years} onChange={(v) => { setYears(v); touch('y'); }} unit={n === 1 ? 'year' : 'years'} min={1} max={50} help={company ? 'One yearly fee per year.' : s === 'soleName' ? 'If the name must be renewed within these years, the renewal fee is counted.' : undefined} />
+        <NumberField id={`${id}-y`} label="How many years" value={years} onChange={(v) => { setYears(v); touch('y'); }} unit={n === 1 ? 'year' : 'years'} min={1} max={50} help={company ? 'One yearly fee per year.' : s === 'soleName' ? 'Any renewal fee is counted.' : undefined} />
         {company
           ? <Toggle id={`${id}-x`} label={cc ? `Include the ${f(C(c).company.close.online)} fee to close it one day?` : 'Include the fee to close it one day?'} options={[{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }]} value={close ? 'yes' : 'no'} onChange={(v) => { setClose(v === 'yes'); touch('x'); }} />
           : <div />}

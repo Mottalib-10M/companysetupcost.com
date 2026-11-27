@@ -131,3 +131,18 @@ testeurs ; `python3 ~/Documents/GitHub/_trame/check-test-naif.py <site> --moyenn
    chaque correction relance toute la chaîne (3 passages ici, ~2 h).
 7. `captures.mjs` : après un geste `taper`, l'écran « -1 » part défilé (titre coupé, relevé par 2 testeurs) ; nom de
    fichier « …-c-ie-ie » (suffixe doublé).
+
+## 2026-11-27 : factory du 27/11 portée (correctifs C, D, D3, D4), tour 09
+- Fusion trois voies de tous les fichiers de `_trame/_template` changés depuis la trame du 26/11 (base = parent de
+  bfde940 dans le dépôt GitHub, = trame d'avant C ; trame = `_trame` actuel) : C, D, D3, D4 en un passage.
+  Conflits résolus à la main : MiniSim (garde l'événement `csc-country`), kit.tsx (garde `rappel`, prend
+  `montrerRappel`), PageLayout (garde le bandeau du site, `accent-500` : pas de changement de dessin), mini-specs
+  (cache `DEJA` + `KINDS`). `package.json` : tsc, check-charte, check-reste-autre-site, relever-statique.
+- Specs : `ensuite` par issue (lien officiel déjà sourcé d'official.tsx / params), `ensuite` de spec en repli ;
+  barème des pénalités en `details`, `rows` = argent (1 ligne) ; clé `remember` propre aux listes de pays partielles.
+  Aucun texte d'exemple chiffré sous un outil (rien à mettre dans `<Exemple>`) ; aucun champ replié décisif, aucune date.
+- Reproches du tour 08 traités : « Apply directly with » → « File the closing form on » ; « shareholders (often just
+  you) » ; phrase du nom commercial réécrite (« one 3-year registration at A$108, the cheapest way to cover 3 years ») ;
+  aide « Renewals included. » → « Any renewal fee is counted. » (une phrase plus longue coinçait la demi-colonne, check-layout). Comptable : toujours NON chiffré.
+- check-motcle (nouveau) : 8 chapeaux « Terme : … » réécrits en phrase. tsc : 2 fautes de type corrigées.
+- Commit c143f05 ; `check:statique` 0.
