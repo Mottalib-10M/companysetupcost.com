@@ -10,7 +10,7 @@ export default defineGuide({
     title: 'Company Registration NZ 2026: Companies Office Fees, GST In',
     description: 'Company registration in New Zealand, 2026: fees to reserve a name, incorporate and file the annual return, GST included, free removal and the fee review.',
     h1: 'Company registration in NZ (New Zealand): the Companies Office fees',
-    intro: 'Company registration in NZ: what the New Zealand Companies Office charges to reserve a name, incorporate a company, file each annual return and remove it.',
+    intro: 'Company registration in NZ is done online with the New Zealand Companies Office: what it charges to reserve a name, incorporate a company, file each annual return and remove it.',
     resume: (h) => {
       const { nz, c, pl } = K(h);
       return `Registering a company in New Zealand is done online with the Companies Office in two steps. First you reserve the name, for ${h.m(nz.nameReservation, 'nz', 2)}; the reservation lasts 20 working days. Then you incorporate the company for ${h.m(nz.register.online, 'nz', 2)}. Both fees include GST and have applied since ${h.date(c.nz.feesFrom)}. Each year after that, the company files an annual return for ${h.m(nz.annual.online, 'nz', 2)}, except in the calendar year it was incorporated. Removing a company that has stopped trading costs nothing, but needs a letter from Inland Revenue and a shareholders' resolution; restoring a removed company costs ${h.m(nz.restore, 'nz', 2)}. Kept three years and removed, a company costs ${h.m(pl('nz', 3).total, 'nz', 2)} in registry fees. The Companies Office has consulted on new fees; none had been adopted on ${h.date(h.P.retrieved_at)}. A sole trader needs no registration at all and can get a New Zealand Business Number for free.`;

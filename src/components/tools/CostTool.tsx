@@ -43,7 +43,8 @@ const NOTE: Record<string, string> = {
 function bizNote(c: Country, n: number): string {
   const k = c === 'cafed' ? 'caon' : c; const b: any = (C(k) as any).businessName; const m = (x: number) => money(x, k, 0);
   if (!b) return '';
-  if (b.y1 != null) { const [k3, k1] = businessNameCost(k, n).plan.split('+').map((s) => Number(s.split('x')[0])); return `Business name: ${[k3 ? `${k3} × 3 years at ${m(b.y3)}` : '', k1 ? `${k1} × 1 year at ${m(b.y1)}` : ''].filter(Boolean).join(' + ')}, the cheapest mix.`; }
+  // Tour 08 (T2): « 1 × 3 years at A$108, the cheapest mix » was not understood; said as registrations paid.
+  if (b.y1 != null) { const [k3, k1] = businessNameCost(k, n).plan.split('+').map((s) => Number(s.split('x')[0])); const reg = (q: number, y: number, x: number) => `${q === 1 ? 'one' : q} ${y}-year registration${q === 1 ? '' : 's'} at ${m(x)}${q === 1 ? '' : ' each'}`; return `Business name: ${[k3 ? reg(k3, 3, b.y3) : '', k1 ? reg(k1, 1, b.y1) : ''].filter(Boolean).join(' + ')}, the cheapest way to cover ${n} ${n === 1 ? 'year' : 'years'}.`; }
   return b.years ? `Business name: ${m(b.fee)} for each ${b.years}-year period.` : `Business name: ${m(b.fee)}, paid once.`;
 }
 
@@ -86,7 +87,7 @@ export default function CostTool({ id, methodHref, country, structure = 'company
         <Toggle id={`${id}-s`} label="Business type" value={s} onChange={(v) => { setS(v as Structure); touch('s'); }} options={(['company', 'soleName', 'sole'] as Structure[]).map((o) => ({ value: o, label: o === 'company' ? (cc === 'au' ? 'Pty Ltd company' : 'Limited company') : o === 'soleName' ? 'Sole trader, business name' : 'Sole trader, own name' }))} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <NumberField id={`${id}-y`} label="How many years" value={years} onChange={(v) => { setYears(v); touch('y'); }} unit={n === 1 ? 'year' : 'years'} min={1} max={50} help={company ? 'One yearly fee per year.' : s === 'soleName' ? 'Renewals included.' : undefined} />
+        <NumberField id={`${id}-y`} label="How many years" value={years} onChange={(v) => { setYears(v); touch('y'); }} unit={n === 1 ? 'year' : 'years'} min={1} max={50} help={company ? 'One yearly fee per year.' : s === 'soleName' ? 'If the name must be renewed within these years, the renewal fee is counted.' : undefined} />
         {company
           ? <Toggle id={`${id}-x`} label={cc ? `Include the ${f(C(c).company.close.online)} fee to close it one day?` : 'Include the fee to close it one day?'} options={[{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }]} value={close ? 'yes' : 'no'} onChange={(v) => { setClose(v === 'yes'); touch('x'); }} />
           : <div />}

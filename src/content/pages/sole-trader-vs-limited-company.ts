@@ -10,7 +10,7 @@ export default defineGuide({
     title: 'Sole Trader vs Limited Company: Registry Costs Compared',
     description: 'Sole trader vs limited company: what each structure pays the registry to start, every year and to close, in the UK, Ireland, Canada, Australia and New Zealand.',
     h1: 'Sole trader or limited company: the registry costs over the years',
-    intro: 'Sole trader vs limited company: choose your country to see what each business type pays the registry over the same years.',
+    intro: 'Compare sole trader vs limited company in your country: what each business type pays the registry over the same years.',
     resume: (h) => {
       const { pl, c } = K(h);
       return `A sole trader and a limited company do not pay the same registry bill. Registering as a sole trader is free in the United Kingdom, Ireland, Canada, Australia and New Zealand, and only a business name costs money where a register exists. A limited company pays to register, pays a yearly filing fee and pays to close. Over five years, opened and closed, the company's registry fees come to ${h.m(pl('uk', 5).total, 'uk')} in the United Kingdom, ${h.m(pl('ie', 5).total, 'ie')} in Ireland, ${h.m(pl('cafed', 5).total, 'cafed')} federally in Canada, ${h.m(pl('caon', 5).total, 'caon')} in Ontario, ${h.m(pl('au', 5).total, 'au')} in Australia and ${h.m(pl('nz', 5).total, 'nz', 2)} in New Zealand. A sole trader with a business name pays ${h.m(h.M.businessNameCost('au', 5).amount, 'au')} over the same five years in Australia and ${h.m(c.ie.businessName.fee, 'ie')} in Ireland. These amounts are rarely what decides: the company limits personal liability and is taxed separately, while it needs annual accounts and usually an accountant. This page compares the registry costs only and does not give tax advice.`;
@@ -35,7 +35,7 @@ export default defineGuide({
 </ul>
 <p>The ${h.src('ukStructures', 'GOV.UK guide to legal structures')} and the ${h.src('auSole', 'business.gov.au guide')} set out the same differences for their countries.</p>
 <h2>Sole trader vs limited company over five years, in every country</h2>
-${h.table(['Country', 'Sole trader, own name', 'Sole trader with a business name', 'Limited company, opened and closed'], h.M.COUNTRIES.map((k: any) => [h.M.COUNTRY_NAME[k], 'No fee', sn(k).total === 0 ? 'No fee' : h.m(sn(k).total, k === 'cafed' ? 'caon' : k), h.m(pl(k, 5).total, k)]), 'Registry fees over 5 years, online', ['l', 'r', 'r', 'r'])}
+${h.table(['Country', 'Sole trader, own name', 'Sole trader with a business name', 'Limited company, opened and closed'], h.M.COUNTRIES.map((k: any) => [h.M.COUNTRY_NAME[k as keyof typeof h.M.COUNTRY_NAME], 'No fee', sn(k).total === 0 ? 'No fee' : h.m(sn(k).total, k === 'cafed' ? 'caon' : k), h.m(pl(k, 5).total, k)]), 'Registry fees over 5 years, online', ['l', 'r', 'r', 'r'])}
 <p>For Canada, the federal row shows Ontario's business name fee, because sole proprietors register their name with the province.</p>
 <h2>The cost of changing later</h2>
 <p>Starting as a sole trader and forming a company later costs the company's registration fee at that point, no more. Closing a company to go back to sole trading costs its strike-off fee. Neither move is expensive at the registry; the work is in moving contracts, bank accounts and tax registrations. See ${h.a('close-a-business', 'close a business')} for the closing side.</p>`;

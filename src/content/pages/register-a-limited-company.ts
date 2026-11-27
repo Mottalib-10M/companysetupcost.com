@@ -10,7 +10,7 @@ export default defineGuide({
     title: 'Register a Limited Company in the UK: £100 Fee, 2026 Steps',
     description: 'Register a limited company in the UK: the Companies House fee from February 2026, the five steps online, identity checks and what you pay every year after.',
     h1: 'Register a limited company in the UK: fee, steps, yearly cost',
-    intro: 'Register a limited company in the UK: how to set it up with Companies House, and what it costs each year.',
+    intro: 'To register a limited company in the UK, you set it up online with Companies House: here is what it costs at the start and each year.',
     resume: (h) => {
       const { uk, c, pl } = K(h);
       return `To register a limited company in the United Kingdom you file an application with Companies House and pay ${h.m(uk.register.online, 'uk')} online, ${h.m(uk.register.paper, 'uk')} on paper, or ${h.m(uk.sameDay, 'uk')} for same-day registration through software. These fees apply since ${h.date(c.uk.feesFrom)}; before that the online fee was ${h.m(c.uk.previous.register, 'uk')}. You need a company name that is not already taken, at least one director, at least one shareholder, a registered office address in the part of the United Kingdom where the company is registered, and the details of anyone with significant control, meaning more than 25 percent of the shares or votes. Each director and person with significant control verifies their identity with Companies House. The company is usually registered within 24 hours. After that it pays ${h.m(uk.annual.online, 'uk')} a year for the confirmation statement and files accounts every year. Kept three years and struck off at the end, it costs ${h.m(pl('uk', 3).total, 'uk')} in registry fees.`;
