@@ -10,7 +10,8 @@ export const CURRENCY = 'GBP';
 export const YEAR = 2026;
 /** Année de création du site — signal d'ancienneté (RECETTE §8.0). */
 export const SITE_FOUNDED = '2026-11-25';
-export const LAST_UPDATED = '2026-11-25';
+// Date du dernier commit qui touche le contenu, écrite par scripts/date-maj.mjs (MASTERFACTORY IV.8.2).
+export { date as LAST_UPDATED } from './date-maj.json';
 export const AUTHOR_NAME = 'Radif Partners';
 export const AUTHOR_ROLE: Record<string, string> = {"en": "Independent publisher of the official fees to register, run and close a business in the UK, Ireland, Canada, Australia and New Zealand"};
 export const AUTHOR_DESC: Record<string, string> = {"en": "Radif Partners reads the fee schedules of Companies House, the Companies Registration Office in Dublin, Corporations Canada and the Ontario Business Registry, ASIC and the New Zealand Companies Office, dates every amount, and adds them up over the years you choose: registration, name, yearly return, late fees and closure. We sell no company formation, take no referral fee and ask for no contact details."};

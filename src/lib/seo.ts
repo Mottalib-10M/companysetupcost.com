@@ -62,7 +62,7 @@ export function articleSchema(o: { title: string; description: string; path: str
 export function webPageSchema(o: { name: string; description: string; path: string; lang: Locale }): string {
   return JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: o.name, description: o.description, url: `${SITE_URL}${o.path}`,
     inLanguage: inLang(o.lang), datePublished: LAST_UPDATED, dateModified: LAST_UPDATED, lastReviewed: LAST_UPDATED,
-    reviewedBy: authorNode(o.lang), publisher: publisherNode(o.lang), isPartOf: { '@type': 'WebSite', name: name(o.lang), url: SITE_URL } });
+    author: authorNode(o.lang), reviewedBy: authorNode(o.lang), publisher: publisherNode(o.lang), isPartOf: { '@type': 'WebSite', name: name(o.lang), url: SITE_URL } });
 }
 export function contactPageSchema(o: { name: string; description: string; path: string; lang: Locale }): string {
   return JSON.stringify({ '@context': 'https://schema.org', '@type': 'ContactPage', name: o.name, description: o.description, url: `${SITE_URL}${o.path}`,
